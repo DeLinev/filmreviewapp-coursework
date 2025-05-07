@@ -6,11 +6,17 @@ class Core
 {
     public string $action;
     public string $module;
-    private static $instance = null;
-    protected Template $mainTemplate;
+    private static ?self $instance = null;
+    public Template $mainTemplate;
+    public DbContext $DbContext;
 
     private function __construct() {
         $this->mainTemplate = new Template("layout/light/index.php");
+        $host = Config::getInstance()->dbHost;
+        $name = Config::getInstance()->dbName;
+        $user = Config::getInstance()->dbUser;
+        $password = Config::getInstance()->dbPass;
+        $this->DbContext = new DbContext($host, $name, $user, $password);
     }
 
     public static function getInstance() {
@@ -26,10 +32,24 @@ class Core
     }
 
     public function run() {
-        $route = $_GET['route'];
+        $route = "";
+        if (key_exists('route', $_GET)) {
+            $route = $_GET['route'];
+        }
+
         $route_parts = explode('/', $route);
+
+        if (strlen($route_parts[0]) == 0) {
+            $route_parts[0] = 'films';
+            $route_parts[1] = 'index';
+        }
+        else if (count($route_parts) == 1) {
+            $route_parts[1] = 'index';
+        }
+
         $this->module = $route_parts[0];
         $this->action = $route_parts[1];
+
         $class_name = 'controllers\\' . ucfirst($this->module) . 'Controller';
 
         if (!class_exists($class_name)) {
