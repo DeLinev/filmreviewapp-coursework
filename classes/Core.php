@@ -9,6 +9,8 @@ class Core
     private static ?self $instance = null;
     public Template $mainTemplate;
     public DbContext $DbContext;
+    public Session $session;
+    public Controller $controllerObject;
 
     private function __construct() {
         $this->mainTemplate = new Template("layout/light/index.php");
@@ -17,6 +19,7 @@ class Core
         $user = Config::getInstance()->dbUser;
         $password = Config::getInstance()->dbPass;
         $this->DbContext = new DbContext($host, $name, $user, $password);
+        $this->session = new Session();
     }
 
     public static function getInstance() {
@@ -57,6 +60,7 @@ class Core
         }
 
         $controller = new $class_name();
+        $this->controllerObject = $controller;
 
         $method = $this->action . 'Action';
         if (!method_exists($controller, $method)) {
@@ -68,7 +72,8 @@ class Core
         $params = $_GET;
         $filtered = array_intersect_key($params, array_flip($allowed));
         $data = $controller->$method(...$filtered);
-        $this->mainTemplate->addParams($data);
+        if (!empty($data))
+            $this->mainTemplate->addParams($data);
     }
 
     public function done() {

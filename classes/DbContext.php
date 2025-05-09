@@ -99,8 +99,8 @@ class DbContext {
             $parts = [];
             foreach ($where_fields as $field) {
                 $parts[] = "{$field} = :$field";
-                $where_str .= implode(' AND ', $parts);
             }
+            $where_str .= implode(' AND ', $parts);
         }
         else
             if (is_string($where))

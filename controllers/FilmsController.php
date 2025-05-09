@@ -6,11 +6,11 @@ use classes\Core;
 use models\Film;
 
 class FilmsController extends Controller {
-    public function indexAction() {
+    public function indexAction(): array {
         $db = Core::getInstance()->DbContext;
 
         $film = new Film();
-        $film->FilmID = 11;
+        $film->FilmID = 14;
         $film->Title = 'The Matrix';
         $film->ReleaseDate = '1999-03-31';
         $film->Runtime = 136;
@@ -20,7 +20,14 @@ class FilmsController extends Controller {
         $film->TotalRatings = 0;
         $film->AddedDate = date('Y-m-d H:i:s');
 //        $film->save();
+//        Film::deleteById($film->FilmID);
+//        Film::deleteByCond(['Title' => 'The Matrix']);
+        var_dump(Film::findByCondition(['FilmID' => 1]));
 
         return $this->view();
+    }
+
+    public function addAction(): array {
+        return $this->view('views/films/index.php');
     }
 }

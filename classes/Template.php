@@ -5,6 +5,7 @@ class Template {
     protected array $params;
     protected string $template_filepath;
     protected readonly string $defaultTitle;
+    public Controller $controller;
 
     public function __construct(string $filePath) {
         $this->defaultTitle = "Title";
@@ -15,6 +16,10 @@ class Template {
     public function __set(string $name, string $value)
     {
         Core::getInstance()->mainTemplate->addParam($name, $value);
+    }
+
+    public function setTemplateFilepath(string $filepath): void {
+        $this->template_filepath = $filepath;
     }
 
     public function addParam(string $name, string $value): void {
@@ -36,6 +41,7 @@ class Template {
     }
 
     public function render(): string {
+        $this->controller = Core::getInstance()->controllerObject;
         extract($this->params);
         ob_start();
         include $this->template_filepath;

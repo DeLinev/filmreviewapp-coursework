@@ -17,8 +17,11 @@ use classes\Core;
  * @property string AddedDate
  */
 class Film extends Model {
+    public static string $primaryKey = 'FilmID';
+    public static string $tableName = "films";
+
     public function __construct()
     {
-        parent::__construct("FilmID", "films");
+        parent::__construct();
     }
 }

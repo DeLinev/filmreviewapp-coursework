@@ -1,3 +1,14 @@
+<?php
+
+use models\User;
+
+if (empty($Title))
+    $Title = '';
+
+if (empty($Content))
+    $Content = '';
+?>
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -8,7 +19,14 @@
     <title><?= $Title ?></title>
 </head>
 <body>
-    <header>Header</header>
+    <header>Header
+        <?php if (User::IsUserLoggedIn()): ?>
+            <a href="/users/logout">Log out</a>
+        <?php else: ?>
+            <a href="/users/login">Log in</a>
+            <a href="/users/register">Register</a>
+        <?php endif; ?>
+    </header>
     <main><?= $Content ?></main>
     <footer>Footer</footer>
 </body>
