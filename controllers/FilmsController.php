@@ -22,7 +22,7 @@ class FilmsController extends Controller {
 //        $film->save();
 //        Film::deleteById($film->FilmID);
 //        Film::deleteByCond(['Title' => 'The Matrix']);
-        var_dump(Film::findByCondition(['FilmID' => 1]));
+//        var_dump(Film::findByCondition(['FilmID' => 1]));
 
         return $this->view();
     }

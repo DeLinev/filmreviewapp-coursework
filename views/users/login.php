@@ -2,13 +2,19 @@
 /** @var string $error_messages */
 $this->Title = "Login";
 ?>
-<form method="post">
+<link rel="stylesheet" href="..\..\css\forms.css" />
+
+<form method="post" autocomplete="off">
+    <div class="form-element">
+        <label for="username">Username</label>
+        <input type="text" name="username" id="username" value="">
+    </div>
+    <div class="form-element">
+        <label for="password">Password</label>
+        <input type="password" name="password" id="password">
+    </div>
+    <input type="submit" value="Log in" class="form-btn">
     <?php if (!empty($error_messages)): ?>
-        <div><?=$error_messages?></div>
+        <div class="errors"><?=$error_messages?></div>
     <?php endif ?>
-    <label for="username">Username</label><br>
-    <input type="text" name="username" id="username" value=""><br>
-    <label for="password">Password</label><br>
-    <input type="password" name="password" id="password"><br>
-    <input type="submit" value="Log in">
 </form>

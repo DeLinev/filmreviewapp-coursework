@@ -2,15 +2,23 @@
 /** @var string $error_messages */
 $this->Title = "Register";
 ?>
+<link rel="stylesheet" href="..\..\css\forms.css" />
+
 <form method="post">
+    <div class="form-element">
+        <label for="username">Username</label>
+        <input type="text" name="username" id="username" value="<?=$this->controller->post->username?>">
+    </div>
+    <div class="form-element">
+        <label for="password">Password</label>
+        <input type="password" name="password" id="password">
+    </div>
+    <div class="form-element">
+        <label for="password_repeat">Repeat Password</label>
+        <input type="password" name="password_repeat" id="password_repeat">
+    </div>
+    <input type="submit" value="Register" class="form-btn">
     <?php if (!empty($error_messages)): ?>
-        <div><?=$error_messages?></div>
+        <div class="errors"><?=$error_messages?></div>
     <?php endif ?>
-    <label for="username">Username</label><br>
-    <input type="text" name="username" id="username" value="<?=$this->controller->post->username?>"><br>
-    <label for="password">Password</label><br>
-    <input type="password" name="password" id="password"><br>
-    <label for="password_repeat">Repeat Password</label><br>
-    <input type="password" name="password_repeat" id="password_repeat"><br>
-    <input type="submit" value="Register">
 </form>

@@ -1,0 +1,48 @@
+form {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 350px;
+    margin: 80px auto 0 auto;
+    gap: 10px;
+    height: 100%;
+}
+
+input[type="text"], input[type="password"] {
+    background-color: transparent;
+    border: 2px solid #495057;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+input[type="text"]:focus, input[type="password"]:focus {
+    box-shadow: 0 0 15px white;
+}
+
+.form-element {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.form-btn {
+    background-color: transparent;
+    border: none;
+    font-family: "Sriracha", cursive;
+    font-size: 30px;
+    transition: text-shadow 0.3s ease;
+}
+
+.form-btn:hover {
+    text-shadow: 0 0 15px white;
+}
+
+.form-btn:focus {
+    outline: none;
+    text-shadow: 0 0 15px white;
+}
+
+.errors {
+    color: #ffc107;
+    text-align: center;
+}
