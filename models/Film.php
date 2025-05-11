@@ -24,4 +24,13 @@ class Film extends Model {
     {
         parent::__construct();
     }
+
+    public static function FilterFilms(int $year = null, string $genre = null, string $title = null) : array
+    {
+        return Core::getInstance()->DbContext->call("FilterFilms", [
+            'year' => $year,
+            'genre' => $genre,
+            'title' => $title
+        ]);
+    }
 }

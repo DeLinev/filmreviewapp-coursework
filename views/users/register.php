@@ -4,7 +4,7 @@ $this->Title = "Register";
 ?>
 <link rel="stylesheet" href="..\..\css\forms.css" />
 
-<form method="post">
+<form method="post" autocomplete="off">
     <div class="form-element">
         <label for="username">Username</label>
         <input type="text" name="username" id="username" value="<?=$this->controller->post->username?>">

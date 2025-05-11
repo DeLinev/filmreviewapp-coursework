@@ -5,7 +5,7 @@ class Template {
     protected array $params;
     protected string $template_filepath;
     protected readonly string $defaultTitle;
-    public Controller $controller;
+    public ?Controller $controller;
 
     public function __construct(string $filePath) {
         $this->defaultTitle = "Title";

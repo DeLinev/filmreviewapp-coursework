@@ -10,7 +10,7 @@ class Core
     public Template $mainTemplate;
     public DbContext $DbContext;
     public Session $session;
-    public Controller $controllerObject;
+    public ?Controller $controllerObject;
 
     private function __construct() {
         $this->mainTemplate = new Template("layout/light/index.php");
@@ -20,6 +20,7 @@ class Core
         $password = Config::getInstance()->dbPass;
         $this->DbContext = new DbContext($host, $name, $user, $password);
         $this->session = new Session();
+        $this->controllerObject = null;
     }
 
     public static function getInstance() {
@@ -41,7 +42,6 @@ class Core
         }
 
         $route_parts = explode('/', $route);
-
         if (strlen($route_parts[0]) == 0) {
             $route_parts[0] = 'films';
             $route_parts[1] = 'index';
@@ -82,6 +82,15 @@ class Core
 
     public function error(int $code) {
         http_response_code($code);
-        die;
+        $templatePath = "layout/light/error.php";
+
+        if (file_exists($templatePath)) {
+            $template = new Template($templatePath);
+            $template->addParam('code', $code);
+            $template->display();
+        } else {
+            echo "<h1>Error {$code}</h1><p>The requested page could not be found.</p>";
+        }
+        exit;
     }
 }

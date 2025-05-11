@@ -3,7 +3,6 @@
 namespace classes;
 
 use PDO;
-use function MongoDB\BSON\toRelaxedExtendedJSON;
 
 class DbContext {
     public $pdo;
@@ -24,8 +23,10 @@ class DbContext {
 
         $sql = "SELECT {$fields_str} FROM {$table} {$where_str}";
         $stmt = $this->pdo->prepare($sql);
-        foreach ($where as $key => $value) {
-            $stmt->bindValue(":$key", $value);
+        if ($where) {
+            foreach ($where as $key => $value) {
+                $stmt->bindValue(":$key", $value);
+            }
         }
         $stmt->execute();
         return $stmt->fetchAll();
@@ -81,6 +82,25 @@ class DbContext {
         $stmt->execute();
         return $stmt->rowCount();
     }
+
+    public function call(string $procedure, array $params = [])
+    {
+        $placeholders = implode(', ', array_map(fn($k) => ":$k", array_keys($params)));
+        $sql = "CALL {$procedure}($placeholders)";
+        $stmt = $this->pdo->prepare($sql);
+
+        foreach ($params as $key => $value) {
+            if (is_null($value)) {
+                $stmt->bindValue(":$key", null, \PDO::PARAM_NULL);
+            } else {
+                $stmt->bindValue(":$key", $value);
+            }
+        }
+
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
 
     private function getFieldsStr($fields): string {
         if (is_array($fields))

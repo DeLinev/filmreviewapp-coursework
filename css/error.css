@@ -1,0 +1,14 @@
+* {
+    color: white;
+    font-family: "Inter", sans-serif;
+}
+
+body {
+    background-color: black;
+    margin: 40px;
+}
+
+h1 {
+    font-size: 40px;
+    font-family: "Sriracha", cursive;
+}

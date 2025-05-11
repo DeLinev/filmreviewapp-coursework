@@ -41,7 +41,7 @@ if (empty($Content))
             <a href="/users/login"><i class="fa-solid fa-right-to-bracket"></i> Log in</a>
             <a href="/users/register"><i class="fa-solid fa-user-plus"></i> Create account</a>
         <?php endif; ?>
-        <a href="/home.html"><i class="fa-solid fa-film"></i> Films</a>
+        <a href="/films"><i class="fa-solid fa-film"></i> Films</a>
         <a href="/about.html"><i class="fa-solid fa-list-ul"></i> Lists</a>
         <a href="/contact.html"><i class="fa-solid fa-diagram-project"></i> Members</a>
         <a href="/contact.html"><i class="fa-solid fa-user-group"></i> Cast</a>

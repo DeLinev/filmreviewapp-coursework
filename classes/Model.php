@@ -21,6 +21,11 @@ class Model {
         return $this->fieldsArray[$name];
     }
 
+    public static function GetAll(): ?array {
+        $arr = Core::getInstance()->DbContext->select(static::$tableName, '*');
+        return $arr;
+    }
+
     public static function findById(int $id): ?array
     {
         $arr =  Core::getInstance()->DbContext->select(static::$tableName, '*',
