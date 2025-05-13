@@ -1,3 +1,7 @@
+:root {
+    scrollbar-gutter: stable;
+}
+
 * {
     color: white;
     font-family: "Inter", sans-serif;

@@ -59,7 +59,7 @@ $base_year = 1900;
 
                 if ($film["Poster"] != null && file_exists($poster_file_path)) {
                     echo "
-                    <a href='/films/details/$id'>
+                    <a href='/films/details?id=$id'>
                         <div 
                             class='poster' 
                             style='background-image: url(\"" . "$poster_path" . "\")'

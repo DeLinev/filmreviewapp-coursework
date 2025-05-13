@@ -1,0 +1,71 @@
+.grid {
+    display: grid;
+    grid-template-columns: 228px 1fr 228px;
+    background-color: rgba(255, 0, 0, 0.17);
+    gap: 20px;
+}
+
+.grid * {
+    color: #929292;
+}
+
+.poster {
+    width: 228px;
+    height: 335px;
+    border: 1px solid darkgray;
+    border-radius: 5px;
+}
+
+.no-image {
+    background-image: url("../images/film_posters/poster_placeholder.png");
+    background-size: 80px;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.film-info {
+    background-color: green;
+}
+
+.details {
+   display: flex;
+}
+
+.title {
+    font-size: 30px;
+    font-weight: bold;
+    color: white;
+}
+
+.white {
+    color: white;
+}
+
+.user-rating {
+    background-color: grey;
+    width: 228px;
+    height: 130px;
+}
+
+.others-rating {
+    width: 228px;
+    height: 100px;
+    background-color: darkgray;
+}
+
+@media (max-width: 900px) {
+    .film-info {
+        grid-column: 2 / 4;
+    }
+}
+
+@media (max-width: 550px) {
+    .grid {
+        grid-template-columns: 1fr;
+        justify-items: center
+    }
+
+    .film-info {
+        grid-column: auto;
+    }
+}

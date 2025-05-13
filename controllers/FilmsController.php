@@ -5,6 +5,7 @@ use classes\Controller;
 use classes\Core;
 use models\Film;
 use models\Genre;
+use models\User;
 
 class FilmsController extends Controller {
     public function indexAction(int $year = null, string $genre = null, string $title = null): array {
@@ -25,6 +26,19 @@ class FilmsController extends Controller {
             'films' => $films,
             'genres' => $genres,
             'get' => $get
+        ]);
+    }
+
+    public function detailsAction(int $id): array {
+        if (!User::IsUserLoggedIn())
+            $this->redirect("/users/login");
+
+        $film = Film::findById($id);
+        if (!$film)
+            Core::getInstance()->error(404);
+
+        return $this->view(params: [
+            'film' => $film
         ]);
     }
 
