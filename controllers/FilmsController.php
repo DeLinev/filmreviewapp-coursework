@@ -37,8 +37,13 @@ class FilmsController extends Controller {
         if (!$film)
             Core::getInstance()->error(404);
 
+        $crew = Film::GetFilmCrew($id);
+        $genres = Film::GetFilmGenres($id);
+
         return $this->view(params: [
-            'film' => $film
+            'film' => $film,
+            'crew' => $crew,
+            'genres' => $genres
         ]);
     }
 

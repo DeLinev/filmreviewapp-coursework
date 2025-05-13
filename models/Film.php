@@ -33,4 +33,17 @@ class Film extends Model {
             'title' => $title
         ]);
     }
+
+    public static function GetFilmCrew(int $id): array
+    {
+        return Core::getInstance()->DbContext->call("GetFilmCrew", [
+            'filmId' => $id
+        ]);
+    }
+
+    public static function GetFilmGenres(int $id) : array {
+        return Core::getInstance()->DbContext->call("GetFilmGenres", [
+            'filmId' => $id
+        ]);
+    }
 }

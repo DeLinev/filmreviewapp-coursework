@@ -124,3 +124,17 @@ main {
     flex-direction: column;
     min-height: 100vh; /* Full viewport height */
 }
+
+.row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.link {
+    text-underline-offset: 3px;
+}
+
+.link:hover {
+    text-decoration-color: green;
+}
