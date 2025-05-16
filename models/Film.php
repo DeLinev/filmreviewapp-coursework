@@ -46,4 +46,11 @@ class Film extends Model {
             'filmId' => $id
         ]);
     }
+
+    public static function GetFilmReviews(int $filmId, int $currentUserId): array {
+        return Core::getInstance()->DbContext->call("GetFilmReviews", [
+            'filmId' => $filmId,
+            'currentUserId' => $currentUserId
+        ]);
+    }
 }

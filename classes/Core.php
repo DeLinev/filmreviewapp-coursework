@@ -36,6 +36,8 @@ class Core
     }
 
     public function run() {
+        $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest';
+
         $route = "";
         if (key_exists('route', $_GET)) {
             $route = $_GET['route'];
@@ -72,6 +74,13 @@ class Core
         $params = $_GET;
         $filtered = array_intersect_key($params, array_flip($allowed));
         $data = $controller->$method(...$filtered);
+
+        if ($isAjax) {
+            header('Content-Type: application/json');
+            echo json_encode($data);
+            exit;
+        }
+
         if (!empty($data))
             $this->mainTemplate->addParams($data);
     }

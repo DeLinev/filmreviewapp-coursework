@@ -110,8 +110,76 @@
     border-spacing: 10px;
 }
 
+h3 {
+    border-bottom: 2px solid rgba(178, 178, 178, 0.5);
+    padding-bottom: 5px;
+}
+
 .crew-table td {
     min-width: 100px;
+}
+
+.review {
+    display: flex;
+    gap: 10px;
+    border-bottom: 1px solid rgba(178, 178, 178, 0.5);
+    padding-bottom: 20px;
+}
+
+.review-header {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+}
+
+.rating {
+    text-align: center;
+    width: 20px;
+    height: 20px;
+    line-height: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    border-radius: 3px;
+    background-color: #ffc107;
+    color: black;
+}
+
+.review-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50px;
+}
+
+.username {
+    color: white;
+    font-weight: bold;
+}
+
+.date {
+    font-size: 12px;
+    font-style: italic;
+}
+
+.likes {
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.likes.active {
+    color: red;
+}
+
+.likes.active * {
+    color: red;
 }
 
 @media (max-width: 900px) {

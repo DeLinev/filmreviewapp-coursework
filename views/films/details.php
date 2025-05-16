@@ -2,8 +2,10 @@
 /** @var $film */
 /** @var $crew */
 /** @var $genres */
+/** @var $reviews */
 $this->Title = $film['Title'];
 $films_dir = "/images/film_posters/";
+$users_dir = "/images/user_avatars/";
 $release_year = (new DateTime($film['ReleaseDate']))->format('Y');
 
 $directors = [];
@@ -82,6 +84,40 @@ foreach ($crew as $crew_mem) {
                 </div>
             </div>
         </div>
+        <div class="reviews-section">
+            <h3>REVIEWS</h3>
+            <div class="reviews">
+<!--                --><?php //foreach ($reviews as $review): ?>
+<!--                <div class="review">-->
+<!--                    --><?php
+//                    if ($review["ProfilePicture"]) {
+//                        $avatar_path = $users_dir . $review["ProfilePicture"];
+//                        $poster_file_path = $_SERVER['DOCUMENT_ROOT'] . $poster_path;
+//                        $alt = $review["UserId"] . "avatar";
+//                        echo "<img class='avatar' src=\"$avatar_path\" alt=\"$alt\">";
+//                    }
+//                    else {
+//                        echo "<img class='avatar' src='../../images/user_avatars/users_avatar_placeholder.png' alt='$alt' />";
+//                    }
+//                    ?>
+<!--                    <div class="review-content">-->
+<!--                        <div class="review-header">-->
+<!--                            <div class="username">--><?php //= $review['Username'] ?><!--</div>-->
+<!--                            <div class="rating">--><?php //= $review['Rating'] ?><!--</div>-->
+<!--                        </div>-->
+<!--                        <div>-->
+<!--                            <div>--><?php //= $review['ReviewText'] ?><!--</div>-->
+<!--                            <div class="date"><i class="fa-solid fa-calendar-days"></i> --><?php //= $review['ReviewDate'] ?><!--</div>-->
+<!--                        </div>-->
+<!--                        <div class="likes">-->
+<!--                            <i class="fa-solid fa-heart"></i>-->
+<!--                            <div class="likes-count">--><?php //= $review['LikesCount'] ?><!--</div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--                --><?php //endforeach; ?>
+            </div>
+        </div>
     </div>
     <div class="rating-container">
         <div class="user-rating">
@@ -93,21 +129,4 @@ foreach ($crew as $crew_mem) {
     </div>
 </div>
 
-<script defer>
-    let titles = document.querySelectorAll('.tab-title');
-    console.log(titles);
-    let tabs = document.querySelectorAll('.tab');
-    let activeTab = 0;
-
-    for (let i = 0; i < titles.length; i++) {
-        titles[i].addEventListener('click', (e) => {
-            console.log(titles[i]);
-            titles[activeTab].classList.remove('active-tab-title');
-            tabs[activeTab].classList.remove('active-tab');
-            titles[i].classList.add('active-tab-title');
-            tabs[i].classList.add('active-tab')
-            activeTab = i;
-            console.log(activeTab);
-        })
-    }
-</script>
+<script defer src="../../js/films/details.js"></script>

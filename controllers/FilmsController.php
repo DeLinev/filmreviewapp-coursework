@@ -40,14 +40,27 @@ class FilmsController extends Controller {
         $crew = Film::GetFilmCrew($id);
         $genres = Film::GetFilmGenres($id);
 
+        $currentUserId = User::GetCurrentUserId();
+        $reviews = Film::GetFilmReviews($id, $currentUserId);
+
         return $this->view(params: [
             'film' => $film,
             'crew' => $crew,
-            'genres' => $genres
+            'genres' => $genres,
+            'reviews' => $reviews
         ]);
     }
 
     public function addAction(): array {
         return $this->view('views/films/index.php');
+    }
+
+    public function getReviewsAction(int $filmId): array
+    {
+        $currentUserId = User::GetCurrentUserId();
+        if ($currentUserId) {
+            return Film::GetFilmReviews($filmId, $currentUserId);
+        }
+        return [];
     }
 }
