@@ -49,15 +49,55 @@
 }
 
 .user-rating {
-    background-color: grey;
-    width: 250px;
-    height: 130px;
+    /*background-color: grey;*/
+    /*width: 250px;*/
+    /*height: 130px;*/
+    display: flex;
+    flex-direction: column;
+}
+
+#review-btn {
+    padding: 10px;
+    background-color: transparent;
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 0.3s;
+}
+
+#review-btn * {
+    color: white;
+    transition: color 0.3s;
+}
+
+#review-btn:hover i {
+    color: green;
+}
+
+#review-btn:hover {
+    text-decoration-color: green;
+    text-underline-offset: 3px;
 }
 
 .others-rating {
-    width: 250px;
-    height: 100px;
-    background-color: darkgray;
+    /*width: 250px;*/
+    /*height: 100px;*/
+    /*background-color: darkgray;*/
+}
+
+.title-secondary {
+    font-size: 25px;
+    font-weight: bold;
+    color: white;
+}
+
+.film-rating {
+    color: #ffc107;
+    font-size: 40px;
+    font-weight: bold;
 }
 
 .crew {
@@ -117,6 +157,12 @@ h3 {
 
 .crew-table td {
     min-width: 100px;
+}
+
+.reviews {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
 .review {
@@ -182,9 +228,95 @@ h3 {
     color: red;
 }
 
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.5);
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: #283038;
+    padding: 20px;
+    border-radius: 10px;
+    max-width: 500px;
+    width: 80%;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    position: relative;
+}
+
+.close-btn {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 1.5em;
+    cursor: pointer;
+}
+
+#review-form {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.review-text {
+    background-color: transparent;
+    resize: none;
+    border-radius: 5px;
+    padding: 5px;
+    height: 200px;
+}
+
+#review-form button {
+    background: green;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+    cursor: pointer;
+}
+
+#review-form button:hover {
+    background: darkgreen;
+}
+
+.stars {
+    cursor: pointer;
+}
+
+.stars i {
+    font-size: 20px;
+}
+
+.active-star {
+    color: #ffc107;
+}
+
+.review-error {
+    color: lightcoral;
+    font-size: 14px;
+}
+
 @media (max-width: 900px) {
     .film-info {
         grid-column: 2 / 4;
+    }
+
+    .rating-container {
+        margin-top: 400px;
+    }
+
+    .rating-container, .poster-container {
+        grid-row: 1;
+        grid-column: 1;
     }
 }
 

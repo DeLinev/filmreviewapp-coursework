@@ -5,6 +5,7 @@ use classes\Controller;
 use classes\Core;
 use models\Film;
 use models\Genre;
+use models\Review;
 use models\User;
 
 class FilmsController extends Controller {
@@ -40,14 +41,10 @@ class FilmsController extends Controller {
         $crew = Film::GetFilmCrew($id);
         $genres = Film::GetFilmGenres($id);
 
-        $currentUserId = User::GetCurrentUserId();
-        $reviews = Film::GetFilmReviews($id, $currentUserId);
-
         return $this->view(params: [
             'film' => $film,
             'crew' => $crew,
-            'genres' => $genres,
-            'reviews' => $reviews
+            'genres' => $genres
         ]);
     }
 
@@ -59,8 +56,66 @@ class FilmsController extends Controller {
     {
         $currentUserId = User::GetCurrentUserId();
         if ($currentUserId) {
-            return Film::GetFilmReviews($filmId, $currentUserId);
+            $reviews = Film::GetFilmReviews($filmId, $currentUserId);
+
+            return array_values(array_filter($reviews, fn ($review) => $review['UserID'] !== $currentUserId ));
         }
         return [];
+    }
+
+    public function getCurrentUserReviewAction(int $filmId): array
+    {
+        $currentUserId = User::GetCurrentUserId();
+        if ($currentUserId) {
+            $currentUserReview = Film::GetCurrentUserReview($filmId, $currentUserId);
+
+            if (empty($currentUserReview)) {
+                return [];
+            }
+            else {
+                return $currentUserReview[0];
+            }
+        }
+        return [];
+    }
+
+    public function likeReviewAction(int $reviewId): array {
+        $isSuccess = Review::LikeReview($reviewId);
+        return ['isSuccess' => $isSuccess];
+    }
+
+    public function unlikeReviewAction(int $reviewId): array
+    {
+        $isSuccess = Review::UnLikeReview($reviewId);
+        return ['isSuccess' => $isSuccess];
+    }
+
+    public function addReviewAction(): array {
+        $input = json_decode(file_get_contents("php://input"), true);
+
+        if (!$input || !isset($input['rating'], $input['reviewText'], $input['filmId'])) {
+            http_response_code(400);
+            return ['error' => 'Invalid data'];
+        }
+
+        if ($input['rating'] < 1 || $input['rating'] > 10) {
+            http_response_code(400);
+            return ['error' => 'Invalid rating'];
+        }
+
+        $reviewId = Review::AddReview($input['filmId'], $input['rating'], $input['reviewText']);
+        $userData = User::GetCurrentUser();
+
+        if ($reviewId) {
+            return [
+                'success' => 'Review added',
+                'reviewId' => $reviewId,
+                'userData' => $userData
+            ];
+        }
+        else {
+            http_response_code(400);
+            return ['error' => 'Something went wrong. Most likely, you already have reviewed this movie'];
+        }
     }
 }

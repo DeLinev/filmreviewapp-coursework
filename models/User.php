@@ -54,6 +54,16 @@ class User extends Model
         return $user["UserId"];
     }
 
+    public static function GetCurrentUser(): ?array
+    {
+        $user = Core::getInstance()->session->get("user");
+        if (empty($user)) {
+            return null;
+        }
+
+        return $user;
+    }
+
     public static function LoginUser($user) {
         Core::getInstance()->session->set("user", $user);
     }

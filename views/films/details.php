@@ -2,7 +2,7 @@
 /** @var $film */
 /** @var $crew */
 /** @var $genres */
-/** @var $reviews */
+
 $this->Title = $film['Title'];
 $films_dir = "/images/film_posters/";
 $users_dir = "/images/user_avatars/";
@@ -24,7 +24,7 @@ foreach ($crew as $crew_mem) {
 
 <link rel="stylesheet" href="..\..\css\film.css">
 <div class="grid">
-    <div>
+    <div class="poster-container">
         <?php
         $poster_path = $films_dir . $film["Poster"];
         $poster_file_path = $_SERVER['DOCUMENT_ROOT'] . $poster_path;
@@ -85,47 +85,44 @@ foreach ($crew as $crew_mem) {
             </div>
         </div>
         <div class="reviews-section">
+            <div id="user-review"></div>
             <h3>REVIEWS</h3>
-            <div class="reviews">
-<!--                --><?php //foreach ($reviews as $review): ?>
-<!--                <div class="review">-->
-<!--                    --><?php
-//                    if ($review["ProfilePicture"]) {
-//                        $avatar_path = $users_dir . $review["ProfilePicture"];
-//                        $poster_file_path = $_SERVER['DOCUMENT_ROOT'] . $poster_path;
-//                        $alt = $review["UserId"] . "avatar";
-//                        echo "<img class='avatar' src=\"$avatar_path\" alt=\"$alt\">";
-//                    }
-//                    else {
-//                        echo "<img class='avatar' src='../../images/user_avatars/users_avatar_placeholder.png' alt='$alt' />";
-//                    }
-//                    ?>
-<!--                    <div class="review-content">-->
-<!--                        <div class="review-header">-->
-<!--                            <div class="username">--><?php //= $review['Username'] ?><!--</div>-->
-<!--                            <div class="rating">--><?php //= $review['Rating'] ?><!--</div>-->
-<!--                        </div>-->
-<!--                        <div>-->
-<!--                            <div>--><?php //= $review['ReviewText'] ?><!--</div>-->
-<!--                            <div class="date"><i class="fa-solid fa-calendar-days"></i> --><?php //= $review['ReviewDate'] ?><!--</div>-->
-<!--                        </div>-->
-<!--                        <div class="likes">-->
-<!--                            <i class="fa-solid fa-heart"></i>-->
-<!--                            <div class="likes-count">--><?php //= $review['LikesCount'] ?><!--</div>-->
-<!--                        </div>-->
-<!--                    </div>-->
-<!--                </div>-->
-<!--                --><?php //endforeach; ?>
-            </div>
+            <div class="reviews"></div>
         </div>
     </div>
     <div class="rating-container">
         <div class="user-rating">
-
+                <button id="review-btn"><i class="fa-solid fa-pen"></i> <span id="review-btn-content">Write a review...<span></button>
         </div>
         <div class="others-rating">
-
+            <div class="title-secondary">Average Rating</div>
+            <div class="film-rating"><?= $film['AverageRating'] ?></div>
         </div>
+    </div>
+</div>
+
+<div class="modal-overlay">
+    <div class="modal-content">
+        <span class="close-btn" id="closeModalBtn">&times;</span>
+        <div class="title-secondary">Your Review</div>
+        <form id="review-form">
+            <div class="stars">
+                <i class="fa-solid fa-star" data-value="1"></i>
+                <i class="fa-solid fa-star" data-value="2"></i>
+                <i class="fa-solid fa-star" data-value="3"></i>
+                <i class="fa-solid fa-star" data-value="4"></i>
+                <i class="fa-solid fa-star" data-value="5"></i>
+                <i class="fa-solid fa-star" data-value="6"></i>
+                <i class="fa-solid fa-star" data-value="7"></i>
+                <i class="fa-solid fa-star" data-value="8"></i>
+                <i class="fa-solid fa-star" data-value="9"></i>
+                <i class="fa-solid fa-star" data-value="10"></i>
+            </div>
+
+            <textarea class="review-text"></textarea>
+            <button>Write a Review</button>
+            <div class="review-error"></div>
+        </form>
     </div>
 </div>
 

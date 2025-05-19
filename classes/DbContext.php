@@ -130,4 +130,9 @@ class DbContext {
 
         return $where_str;
     }
+
+    public function getLastInsertedId(): int
+    {
+        return $this->pdo->lastInsertId();
+    }
 }

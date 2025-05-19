@@ -20,11 +20,6 @@ class Film extends Model {
     public static string $primaryKey = 'FilmID';
     public static string $tableName = "films";
 
-    public function __construct()
-    {
-        parent::__construct();
-    }
-
     public static function FilterFilms(int $year = null, string $genre = null, string $title = null) : array
     {
         return Core::getInstance()->DbContext->call("FilterFilms", [
@@ -51,6 +46,14 @@ class Film extends Model {
         return Core::getInstance()->DbContext->call("GetFilmReviews", [
             'filmId' => $filmId,
             'currentUserId' => $currentUserId
+        ]);
+    }
+
+    public static function GetCurrentUserReview(int $filmId, int $currentUserId) : array
+    {
+        return Core::getInstance()->DbContext->call("GetUserReviewOnFilm", [
+           'userId' => $currentUserId,
+           'filmId' => $filmId
         ]);
     }
 }

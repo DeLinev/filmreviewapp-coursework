@@ -1,27 +1,24 @@
 LoadReviews();
+LoadCurrentUserReview();
 
+let userReview;
 let titles = document.querySelectorAll('.tab-title');
 let tabs = document.querySelectorAll('.tab');
 
 let activeTab = 0;
 for (let i = 0; i < titles.length; i++) {
     titles[i].addEventListener('click', (e) => {
-        console.log(titles[i]);
         titles[activeTab].classList.remove('active-tab-title');
         tabs[activeTab].classList.remove('active-tab');
         titles[i].classList.add('active-tab-title');
         tabs[i].classList.add('active-tab')
         activeTab = i;
-        console.log(activeTab);
     })
 
 }
 
 function LoadReviews() {
-    const queryString = window.location.search;
-    const urlParams = new URLSearchParams(queryString);
-
-    const filmId = urlParams.get('id');
+    const filmId = GetFilmId();
 
     fetch(`http://coursework/films/getReviews?filmId=${filmId}`, {
         headers: {
@@ -32,29 +29,55 @@ function LoadReviews() {
         .then(data => SetReviews(data));
 }
 
+function LoadCurrentUserReview() {
+    const filmId = GetFilmId();
+
+    fetch(`http://coursework/films/getCurrentUserReview?filmId=${filmId}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+        .then(response => response.json())
+        .then(data => SetCurrentUserReview(data));
+}
+
+function GetFilmId() {
+    const queryString = window.location.search;
+    const urlParams = new URLSearchParams(queryString);
+    return urlParams.get('id');
+}
+
 function SetReviews(reviews) {
+    console.log(reviews)
     let reviewsContainer = document.querySelector('.reviews');
     for (let review of reviews) {
-        let reviewElement = createReviewElement(review);
-        let likesElement = reviewElement.querySelector('.likes')
-        likesElement.addEventListener('click', (e) => {
-            let likesCountDiv = likesElement.querySelector('.likes-count');
-            let likesCount = parseInt(likesCountDiv.innerHTML);
-
-            if (likesElement.classList.contains('active')) {
-                likesCount--;
-            } else {
-                likesCount++;
-            }
-
-            likesCountDiv.innerText = ` ${likesCount}`;
-            likesElement.classList.toggle('active');
-        })
+        let reviewElement = CreateReviewElement(review);
         reviewsContainer.appendChild(reviewElement);
     }
 }
 
-function createReviewElement(review) {
+function SetCurrentUserReview(review) {
+    if (review.length === 0)
+        return;
+
+    userReview = review;
+    let reviewContainer = document.querySelector('#user-review')
+
+    let title = document.createElement('h3');
+    title.innerText = 'YOUR REVIEW';
+    let reviewElement = CreateReviewElement(review);
+
+    reviewContainer.append(title, reviewElement);
+
+    SetReviewBtnContent("Edit your review...");
+}
+
+function SetReviewBtnContent(text) {
+    let reviewBtnElement = document.querySelector('#review-btn-content');
+    reviewBtnElement.innerText = text;
+}
+
+function CreateReviewElement(review) {
     let reviewDiv = document.createElement('div');
     reviewDiv.classList.add('review');
 
@@ -86,7 +109,10 @@ function createReviewElement(review) {
 
     const rating = document.createElement('div');
     rating.classList.add('rating')
-    rating.innerText = review.Rating;
+    if (review.Rating)
+        rating.innerText = review.Rating;
+    else
+        rating.style.display = 'none';
 
     let div = document.createElement('div');
     let reviewTextDiv = document.createElement('div');
@@ -100,6 +126,25 @@ function createReviewElement(review) {
 
     let likesDivElement = document.createElement('div');
     likesDivElement.classList.add('likes');
+    if (review.IsLikedByCurrentUser) {
+        likesDivElement.classList.add('active');
+    }
+
+    likesDivElement.addEventListener('click', (e) => {
+        let likesCountDiv = likesDivElement.querySelector('.likes-count');
+        let likesCount = parseInt(likesCountDiv.innerHTML);
+
+        if (likesDivElement.classList.contains('active')) {
+            likesCount--;
+            SendUnlikeRequest(review.ReviewID)
+        } else {
+            likesCount++;
+            SendLikeRequest(review.ReviewID)
+        }
+
+        likesCountDiv.innerText = ` ${likesCount}`;
+        likesDivElement.classList.toggle('active');
+    })
 
     let likesIcon = document.createElement('i');
     likesIcon.classList.add('fa-solid', 'fa-heart');
@@ -118,4 +163,153 @@ function createReviewElement(review) {
     reviewDiv.append(img, reviewContent);
 
     return reviewDiv;
+}
+
+function SendLikeRequest(reviewId) {
+    fetch(`http://coursework/films/likeReview?reviewId=${reviewId}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+        .then(response => response.json())
+        .then(data => console.log(data));
+}
+
+function SendUnlikeRequest(reviewId) {
+    fetch(`http://coursework/films/unlikeReview?reviewId=${reviewId}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+        .then(response => response.json())
+        .then(data => console.log(data));
+}
+
+// review modal
+let modal = document.querySelector('.modal-overlay');
+
+let openBtn = document.querySelector('#review-btn');
+openBtn.addEventListener('click', (e) => {
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+})
+
+let closeBtn = document.querySelector('.close-btn');
+closeBtn.addEventListener('click', (e) => {
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+})
+
+// stars
+let starsContainer = document.querySelector('.stars');
+let stars = starsContainer.querySelectorAll('.fa-star');
+let chosenRating = 0;
+
+starsContainer.addEventListener('mouseover', (e) => {
+    if (e.target.classList.contains('fa-star')) {
+        let isTargetHit = false;
+        for (let star of stars) {
+            if (isTargetHit)
+                star.classList.remove('active-star');
+            else
+                star.classList.add('active-star');
+
+            if (star === e.target)
+                isTargetHit = true;
+        }
+    }
+})
+
+starsContainer.addEventListener('mouseleave', (e) => {
+    let isChosenStarHit = false;
+    for (let star of stars) {
+        if (isChosenStarHit || chosenRating === 0)
+            star.classList.remove('active-star');
+        else
+            star.classList.add('active-star');
+
+        let starValue = parseInt(star.dataset.value);
+        if (starValue === chosenRating)
+            isChosenStarHit = true;
+    }
+})
+
+starsContainer.addEventListener('click', (e) => {
+    chosenRating = parseInt(e.target.dataset.value);
+})
+
+// review form
+let form = document.querySelector('#review-form');
+form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let textarea = form.querySelector('.review-text');
+    CreateReviewRequest(chosenRating, textarea.value);
+})
+
+function CreateReviewRequest(rating, reviewText) {
+    const queryString = window.location.search;
+    const urlParams = new URLSearchParams(queryString);
+    const filmId = urlParams.get('id');
+
+    fetch('http://coursework/films/addReview', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+            filmId: filmId,
+            rating: rating,
+            reviewText: reviewText
+        })
+    })
+        .then(response => response.json())
+        .then(data => HandleReviewData(data, filmId, rating, reviewText))
+        .catch(error => console.log(error))
+}
+
+function HandleReviewData(data, filmId, rating, reviewText) {
+    console.log(data);
+    if (data.error) {
+        let errorContainer = document.querySelector('.review-error');
+        errorContainer.innerText = data.error;
+    }
+    else {
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+
+        let review = {
+            FilmID: filmId,
+            Rating: rating,
+            ReviewText: reviewText,
+            ReviewDate: GetCurrentFormattedTime(),
+            LikesCount: 0,
+            ProfilePicture: data.userData.ProfilePicture,
+            Username: data.userData.Username,
+            UserID: data.userData.UserID,
+            ReviewID: data.reviewId,
+        }
+
+        AddNewReview(review);
+    }
+}
+
+function AddNewReview(review) {
+    userReview = review;
+    SetCurrentUserReview(review);
+    SetReviewBtnContent("Edit your review...");
+}
+
+function GetCurrentFormattedTime() {
+    const now = new Date();
+
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0'); // Months are 0-based
+    const day = String(now.getDate()).padStart(2, '0');
+
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
 }
