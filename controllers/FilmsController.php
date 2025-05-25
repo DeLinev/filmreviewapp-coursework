@@ -105,12 +105,14 @@ class FilmsController extends Controller {
 
         $reviewId = Review::AddReview($input['filmId'], $input['rating'], $input['reviewText']);
         $userData = User::GetCurrentUser();
+        $updatedRating = Film::GetRating($input['filmId']);
 
         if ($reviewId) {
             return [
                 'success' => 'Review added',
                 'reviewId' => $reviewId,
-                'userData' => $userData
+                'userData' => $userData,
+                'updatedRating' => $updatedRating
             ];
         }
         else {

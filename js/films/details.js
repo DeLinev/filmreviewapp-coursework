@@ -291,6 +291,7 @@ function HandleReviewData(data, filmId, rating, reviewText) {
         }
 
         AddNewReview(review);
+        UpdateRating(data.updatedRating);
     }
 }
 
@@ -312,4 +313,9 @@ function GetCurrentFormattedTime() {
     const seconds = String(now.getSeconds()).padStart(2, '0');
 
     return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+}
+
+function UpdateRating(updatedRating) {
+    let ratingDiv = document.querySelector('.film-rating');
+    ratingDiv.innerText = updatedRating.toFixed(1);
 }

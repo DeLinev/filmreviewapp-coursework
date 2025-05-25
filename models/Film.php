@@ -4,6 +4,7 @@ namespace models;
 
 use classes\Model;
 use classes\Core;
+use Exception;
 
 /**
  * @property int FilmID
@@ -55,5 +56,16 @@ class Film extends Model {
            'userId' => $currentUserId,
            'filmId' => $filmId
         ]);
+    }
+
+    public static function GetRating(int $filmId): int
+    {
+        $filmData = parent::findById($filmId);
+
+        if (!$filmData) {
+            throw new Exception("Film not found");
+        }
+
+        return $filmData["AverageRating"];
     }
 }
