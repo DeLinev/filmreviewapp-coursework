@@ -21,13 +21,22 @@ class Film extends Model {
     public static string $primaryKey = 'FilmID';
     public static string $tableName = "films";
 
-    public static function FilterFilms(int $year = null, string $genre = null, string $title = null) : array
+    public static function FilterFilms(int $year = null, string $genre = null, string $title = null, string $sortBy = null) : array
     {
-        return Core::getInstance()->DbContext->call("FilterFilms", [
-            'year' => $year,
-            'genre' => $genre,
-            'title' => $title
-        ]);
+        if (empty($sortBy)) {
+            return Core::getInstance()->DbContext->call("FilterFilms", [
+                'year' => $year,
+                'genre' => $genre,
+                'title' => $title]);
+        }
+        else {
+            $procedure = "FilterFilmsAndSortBy" . $sortBy;
+            var_dump($procedure);
+            return Core::getInstance()->DbContext->call($procedure, [
+                'year' => $year,
+                'genre' => $genre,
+                'title' => $title]);
+        }
     }
 
     public static function GetFilmCrew(int $id): array

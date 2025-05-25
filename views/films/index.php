@@ -2,6 +2,8 @@
 /** @var array $films */
 /** @var array $genres */
 /** @var array $get */
+$sortOptions = ['Rating', 'TotalRatings', 'ReleaseDesc', 'ReleaseAsc'];
+
 $this->Title = "Films";
 $films_dir = "/images/film_posters/";
 $base_year = 1900;
@@ -43,6 +45,18 @@ $base_year = 1900;
                     foreach ($genres as $genre) {
                         $url = build_url("genre", $genre['GenreName'], $get);
                         echo "<a href=\"$url\">" . $genre['GenreName'] . "</a>";
+                    }
+                    ?>
+                </div>
+            </div>
+
+            <div class="dropdown">
+                <button class="dropbtn"><?= key_exists('sortBy', $get) ? $get["sortBy"] : "Sort By" ?> <i class='fa-solid fa-caret-down'></i></button>
+                <div class="dropdown-content">
+                    <?php
+                    foreach ($sortOptions as $sortOption) {
+                        $url = build_url("sortBy", $sortOption, $get);
+                        echo "<a href=\"$url\">" . $sortOption . "</a>";
                     }
                     ?>
                 </div>

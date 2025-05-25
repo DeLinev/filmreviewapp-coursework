@@ -7,6 +7,10 @@ if (empty($Title))
 
 if (empty($Content))
     $Content = '';
+
+if (empty($Username)) {
+    $Username = 'Username';
+}
 ?>
 
 <!doctype html>
@@ -30,7 +34,7 @@ if (empty($Content))
     <nav class="nav-bar">
         <?php if (User::IsUserLoggedIn()): ?>
         <div class="dropdown">
-            <button class="dropbtn"><i class="fas fa-user"></i> Username <i class="fa-solid fa-caret-down"></i></button>
+            <button class="dropbtn"><i class="fas fa-user"></i> <?= User::GetCurrentUserUsername() ?> <i class="fa-solid fa-caret-down"></i></button>
             <div class="dropdown-content">
                 <a href="/profile.html"><i class="fas fa-user-circle"></i> Profile</a>
                 <a href="/watchlist.html"><i class="fas fa-bookmark"></i> Watchlist</a>

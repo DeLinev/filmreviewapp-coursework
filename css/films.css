@@ -41,7 +41,6 @@
     justify-content: space-between;
     margin-bottom: 20px;
     align-items: center;
-    /*font-size: 20px;*/
 }
 
 .row {
@@ -59,8 +58,8 @@
     border: 1px solid grey;
 }
 
-form {
-    width: 80%;
+form input[type="text"] {
+    /*width: 400px;*/
 }
 
 input[type="text"], input[type="password"] {
@@ -92,17 +91,46 @@ input[type="text"]:focus, input[type="password"]:focus {
     .films-container {
         grid-template-columns: 1fr;
     }
+
+    .sort-options {
+        flex-direction: column;
+        gap: 15px;
+    }
 }
 
 @media (min-width: 480px) {
+
     .films-container {
         grid-template-columns: repeat(2, 1fr);
+    }
+
+    form {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        gap: 5px;
+    }
+
+    form input[type="text"] {
+        width: 100%;
     }
 }
 
 @media (min-width: 700px) {
     .films-container {
         grid-template-columns: repeat(3, 1fr);
+    }
+
+    form input[type="text"] {
+        width: 250px;
+    }
+
+    .sort-options {
+        flex-direction: row;
+    }
+
+    form {
+        width: auto;
     }
 }
 
@@ -115,6 +143,10 @@ input[type="text"]:focus, input[type="password"]:focus {
 @media (min-width: 1200px) {
     .films-container {
         grid-template-columns: repeat(5, 1fr);
+    }
+
+    form input[type="text"] {
+        width: 400px;
     }
 }
 

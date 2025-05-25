@@ -9,15 +9,15 @@ use models\Review;
 use models\User;
 
 class FilmsController extends Controller {
-    public function indexAction(int $year = null, string $genre = null, string $title = null): array {
+    public function indexAction(int $year = null, string $genre = null, string $title = null, string $sortBy = null): array {
         if (empty($title)) {
             $title = null;
         }
 
-        if (!$year && !$genre && !$title) {
+        if (!$year && !$genre && !$title && !$sortBy) {
             $films = Film::GetAll();
         } else {
-            $films = Film::FilterFilms($year, $genre, $title);
+            $films = Film::FilterFilms($year, $genre, $title, $sortBy);
         }
 
         $genres = Genre::GetAll();
