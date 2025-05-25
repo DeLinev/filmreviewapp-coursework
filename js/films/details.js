@@ -292,19 +292,8 @@ function CreateReviewRequest(rating, reviewText) {
             reviewText: reviewText
         })
     })
-        .then(async response => {
-            const contentType = response.headers.get('Content-Type');
-
-            const text = await response.text(); // Get full response body as text
-            console.log('Raw response:', text); // Log it
-
-            if (contentType && contentType.includes('application/json')) {
-                const data = JSON.parse(text);
-                HandleReviewData(data, rating, reviewText);
-            } else {
-                console.error('Response is not JSON:', text);
-            }
-        })
+        .then(response => response.json())
+        .then(data => HandleReviewData(data, rating, reviewText))
         .catch(error => console.error('Fetch error:', error));
 }
 
