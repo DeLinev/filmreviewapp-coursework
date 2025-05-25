@@ -18,7 +18,11 @@ class Model {
     }
 
     public function __get($name) {
-        return $this->fieldsArray[$name];
+        if (array_key_exists($name, $this->fieldsArray)) {
+            return $this->fieldsArray[$name];
+        }
+
+        return null;
     }
 
     public static function GetAll(): ?array {
@@ -57,13 +61,11 @@ class Model {
 
     public function save(): void
     {
-        $is_insert = false;
-        if (!isset($this->{static::$primaryKey}))
-            $is_insert = true;
-        else {
-            $value = $this->{static::$primaryKey};
-            if (empty($value))
-                $is_insert = true;
+        $is_insert = true;
+
+        $id = $this->{static::$primaryKey};
+        if (!empty($id)) {
+            $is_insert = false;
         }
 
         if ($is_insert) {

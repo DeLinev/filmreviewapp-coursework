@@ -71,4 +71,43 @@ class Review extends Model {
 
         return Core::getInstance()->DbContext->getLastInsertedId();
     }
+
+    public static function UpdateReview(int $reviewId, int $rating, string $reviewText): array
+    {
+        $currentUserId = User::GetCurrentUserId();
+        if (!$currentUserId) {
+            return ['isSuccess' => false, 'description' => 'User is not logged in'];
+        }
+
+        $review = self::GetReviewById($reviewId);
+
+        if ($review->UserID != $currentUserId) {
+            return ['isSuccess' => false, 'description' => 'Review does not belong to you'];
+        }
+
+        $review->Rating = $rating;
+        $review->ReviewText = $reviewText;
+
+        try {
+            $review->save();
+        }
+        catch (Exception $e) {
+            return ['isSuccess' => false, 'description' => 'Error updating review', 'error' => $e->getMessage()];
+        }
+
+        return ['isSuccess' => true];
+    }
+
+    public static function GetReviewById(int $reviewId): ?Review {
+        $reviewData = self::findById($reviewId);
+        $review = new Review();
+        $review->ReviewID = $reviewData['ReviewID'];
+        $review->ReviewText = $reviewData['ReviewText'];
+        $review->ReviewDate = $reviewData['ReviewDate'];
+        $review->Rating = $reviewData['Rating'];
+        $review->FilmID = $reviewData['FilmID'];
+        $review->LikesCount = $reviewData['LikesCount'];
+        $review->UserID = $reviewData['UserID'];
+        return $review;
+    }
 }

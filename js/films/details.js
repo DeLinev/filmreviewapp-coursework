@@ -1,7 +1,17 @@
+/**
+ * Shows whether current user has review or not
+ * @type {boolean}
+ */
+let hasReview = false;
+/**
+ * Current user review
+ * @type {Object}
+ */
+let userReview;
+
 LoadReviews();
 LoadCurrentUserReview();
 
-let userReview;
 let titles = document.querySelectorAll('.tab-title');
 let tabs = document.querySelectorAll('.tab');
 
@@ -67,14 +77,25 @@ function SetCurrentUserReview(review) {
     title.innerText = 'YOUR REVIEW';
     let reviewElement = CreateReviewElement(review);
 
-    reviewContainer.append(title, reviewElement);
+    reviewContainer.replaceChildren(title, reviewElement);
 
-    SetReviewBtnContent("Edit your review...");
+    UpdateReviewStatus("Edit your review...", true);
+    UpdateReviewForm(review.Rating, review.ReviewText, "Update Review");
 }
 
-function SetReviewBtnContent(text) {
+function UpdateReviewStatus(reviewBtnText, hasReviewStatus) {
     let reviewBtnElement = document.querySelector('#review-btn-content');
-    reviewBtnElement.innerText = text;
+    reviewBtnElement.innerText = reviewBtnText;
+    hasReview = hasReviewStatus;
+}
+
+function UpdateReviewForm(rating, ReivewContent, submitBtnContent) {
+    chosenRating = rating;
+    let reviewTextarea = document.querySelector('.review-text');
+    reviewTextarea.value = ReivewContent;
+    let submitBtn = document.querySelector('#review-form button');
+    submitBtn.innerText = submitBtnContent
+    SetActiveStars(chosenRating);
 }
 
 function CreateReviewElement(review) {
@@ -203,7 +224,7 @@ closeBtn.addEventListener('click', (e) => {
 // stars
 let starsContainer = document.querySelector('.stars');
 let stars = starsContainer.querySelectorAll('.fa-star');
-let chosenRating = 0;
+let chosenRating = 0; // chosen film rating by user
 
 starsContainer.addEventListener('mouseover', (e) => {
     if (e.target.classList.contains('fa-star')) {
@@ -221,6 +242,10 @@ starsContainer.addEventListener('mouseover', (e) => {
 })
 
 starsContainer.addEventListener('mouseleave', (e) => {
+    SetActiveStars(chosenRating);
+})
+
+function SetActiveStars(rating) {
     let isChosenStarHit = false;
     for (let star of stars) {
         if (isChosenStarHit || chosenRating === 0)
@@ -229,10 +254,10 @@ starsContainer.addEventListener('mouseleave', (e) => {
             star.classList.add('active-star');
 
         let starValue = parseInt(star.dataset.value);
-        if (starValue === chosenRating)
+        if (starValue === rating)
             isChosenStarHit = true;
     }
-})
+}
 
 starsContainer.addEventListener('click', (e) => {
     chosenRating = parseInt(e.target.dataset.value);
@@ -243,7 +268,11 @@ let form = document.querySelector('#review-form');
 form.addEventListener('submit', (e) => {
     e.preventDefault();
     let textarea = form.querySelector('.review-text');
-    CreateReviewRequest(chosenRating, textarea.value);
+
+    if (hasReview)
+        UpdateReviewRequest(userReview.ReviewID, chosenRating, textarea.value)
+    else
+        CreateReviewRequest(chosenRating, textarea.value);
 })
 
 function CreateReviewRequest(rating, reviewText) {
@@ -263,23 +292,57 @@ function CreateReviewRequest(rating, reviewText) {
             reviewText: reviewText
         })
     })
-        .then(response => response.json())
-        .then(data => HandleReviewData(data, filmId, rating, reviewText))
-        .catch(error => console.log(error))
+        .then(async response => {
+            const contentType = response.headers.get('Content-Type');
+
+            const text = await response.text(); // Get full response body as text
+            console.log('Raw response:', text); // Log it
+
+            if (contentType && contentType.includes('application/json')) {
+                const data = JSON.parse(text);
+                HandleReviewData(data, rating, reviewText);
+            } else {
+                console.error('Response is not JSON:', text);
+            }
+        })
+        .catch(error => console.error('Fetch error:', error));
 }
 
-function HandleReviewData(data, filmId, rating, reviewText) {
+function UpdateReviewRequest(reviewId, rating, reviewText) {
+    console.log(`update review ${reviewId} with rating ${rating} and review text ${reviewText}`);
+    let filmId = GetFilmId();
+
+    fetch('http://coursework/films/updateReview', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+            filmId: filmId,
+            reviewId: reviewId,
+            rating: rating,
+            reviewText: reviewText
+        })
+    })
+        .then(response => response.json())
+        .then(data => HandleReviewData(data, rating, reviewText))
+        .catch(error => console.error('Fetch error:', error));
+}
+
+function HandleReviewData(data, rating, reviewText) {
     console.log(data);
-    if (data.error) {
-        let errorContainer = document.querySelector('.review-error');
+    let errorContainer = document.querySelector('.review-error');
+    if ('error' in data) {
         errorContainer.innerText = data.error;
     }
     else {
         modal.style.display = 'none';
         document.body.style.overflow = '';
+        errorContainer.innerText = '';
 
         let review = {
-            FilmID: filmId,
+            // FilmID: filmId,
             Rating: rating,
             ReviewText: reviewText,
             ReviewDate: GetCurrentFormattedTime(),
@@ -298,7 +361,6 @@ function HandleReviewData(data, filmId, rating, reviewText) {
 function AddNewReview(review) {
     userReview = review;
     SetCurrentUserReview(review);
-    SetReviewBtnContent("Edit your review...");
 }
 
 function GetCurrentFormattedTime() {

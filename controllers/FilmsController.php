@@ -91,9 +91,44 @@ class FilmsController extends Controller {
     }
 
     public function addReviewAction(): array {
+        try {
+            $input = json_decode(file_get_contents("php://input"), true);
+
+            if (!$input || !isset($input['rating'], $input['reviewText'], $input['filmId'])) {
+                http_response_code(400);
+                return ['error' => 'Invalid data'];
+            }
+
+            if ($input['rating'] < 1 || $input['rating'] > 10) {
+                http_response_code(400);
+                return ['error' => 'Invalid rating'];
+            }
+
+            $reviewId = Review::AddReview($input['filmId'], $input['rating'], $input['reviewText']);
+            $userData = User::GetCurrentUser();
+            $updatedRating = Film::GetRating($input['filmId']);
+
+            if ($reviewId) {
+                return [
+                    'success' => 'Review added',
+                    'reviewId' => $reviewId,
+                    'userData' => $userData,
+                    'updatedRating' => $updatedRating
+                ];
+            } else {
+                http_response_code(400);
+                return ['error' => 'Something went wrong. Most likely, you already have reviewed this movie'];
+            }
+        } catch (\Exception $e) {
+            http_response_code(400);
+            return ['error' => $e->getMessage()];
+        }
+    }
+
+    public function updateReviewAction(): array {
         $input = json_decode(file_get_contents("php://input"), true);
 
-        if (!$input || !isset($input['rating'], $input['reviewText'], $input['filmId'])) {
+        if (!$input || !isset($input['rating'], $input['reviewText'], $input['reviewId'], $input['filmId'])) {
             http_response_code(400);
             return ['error' => 'Invalid data'];
         }
@@ -103,21 +138,24 @@ class FilmsController extends Controller {
             return ['error' => 'Invalid rating'];
         }
 
-        $reviewId = Review::AddReview($input['filmId'], $input['rating'], $input['reviewText']);
+        $response = Review::UpdateReview($input['reviewId'], $input['rating'], $input['reviewText']);
         $userData = User::GetCurrentUser();
         $updatedRating = Film::GetRating($input['filmId']);
 
-        if ($reviewId) {
+        if ($response['isSuccess']) {
             return [
-                'success' => 'Review added',
-                'reviewId' => $reviewId,
+                'success' => 'Review updated',
+                'reviewId' => $input['reviewId'],
                 'userData' => $userData,
                 'updatedRating' => $updatedRating
             ];
         }
         else {
             http_response_code(400);
-            return ['error' => 'Something went wrong. Most likely, you already have reviewed this movie'];
+            return [
+                'error' => 'Something went wrong.',
+                'description' => $response
+            ];
         }
     }
 }
