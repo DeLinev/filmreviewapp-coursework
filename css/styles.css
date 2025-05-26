@@ -83,7 +83,10 @@ body {
     font-family: sans-serif;
     text-decoration: none;
     border-radius: 10px;
-    display: block;
+    display: flex;
+    gap: 5px;
+    /*display: block;*/
+    /*min-width: 85px;*/
 }
 
 .dropdown-content a:hover {

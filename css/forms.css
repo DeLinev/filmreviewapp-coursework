@@ -92,7 +92,7 @@ input[type="file"] {
     justify-self: center;
 }
 
-.file-upload:hover .overlay {
+.file-upload:hover .overlay, .file-upload:hover .delete-avatar {
     opacity: 1;
 }
 
@@ -120,6 +120,18 @@ input[type="file"] {
 .avatar-error {
     color: lightcoral;
     text-align: center;
+}
+
+.delete-avatar {
+    position: absolute;
+    right: 0;
+    top: 0;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.delete-avatar i {
+    color: lightcoral;
 }
 
 .errors {

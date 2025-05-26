@@ -1,8 +1,9 @@
 const avatarInput = document.getElementById('avatar-input');
 const avatarPreview = document.getElementById('avatar-preview');
 const avatarError = document.getElementById('avatar-error');
-
-const defaultAvatar = 'https://placehold.co/128x128/E0E0E0/B0B0B0?text=Avatar';
+const deleteAvatarBtn = document.querySelector('.delete-avatar');
+const defaultAvatar = avatarPreview.src;
+const placeholderImage = "../../images/user_avatars/users_avatar_placeholder.png";
 
 avatarInput.addEventListener('change', function(event) {
     const file = event.target.files[0];
@@ -32,7 +33,35 @@ avatarInput.addEventListener('change', function(event) {
             avatarPreview.src = defaultAvatar;
         }
         reader.readAsDataURL(file);
+        deleteAvatarBtn.style.display = 'block';
     } else {
         if (!avatarPreview.src) avatarPreview.src = defaultAvatar;
     }
 });
+
+deleteAvatarBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+
+    if (confirm('Are you sure you want to delete your avatar?')) {
+        RequestAvatarDeletion();
+        avatarPreview.src = placeholderImage;
+        deleteAvatarBtn.style.display = 'none';
+    }
+})
+
+function RequestAvatarDeletion() {
+    console.log('Making request to delete avatar')
+    let userId = GetUserId();
+    fetch(`http://coursework/users/deleteAvatar?userId=${userId}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+        .then(response => response.json())
+        .then(data => console.log(data));
+}
+
+function GetUserId() {
+    let idInput = document.querySelector('#UserId');
+    return idInput.value;
+}

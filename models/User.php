@@ -2,6 +2,7 @@
 
 namespace models;
 
+use classes\Get;
 use classes\Model;
 use classes\Core;
 
@@ -11,7 +12,7 @@ use classes\Core;
  * @property string PasswordHash
  * @property string ProfilePicture
  * @property string CreatedAt
- * @property int isAdmin
+ * @property int IsAdmin
  */
 class User extends Model
 {
@@ -87,5 +88,87 @@ class User extends Model
         $user->Username = $username;
         $user->PasswordHash = password_hash($password, PASSWORD_DEFAULT);
         $user->save();
+    }
+
+    public static function UpdateCurrentUser(int $userId, string $username, string $password, array $fileInfo) {
+        $user = User::GetUserById($userId);
+
+        if (!password_verify($password, $user->PasswordHash)) {
+            return [
+                'isSuccess' => false,
+                'error' => 'Incorrect password'
+            ];
+        }
+
+        if (isset($fileInfo['name']) && $fileInfo['error'] === UPLOAD_ERR_OK) {
+            $fileName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $fileInfo["name"]);
+            $user_dir = "images/user_avatars/";
+            $dest_path = $user_dir . $fileName;
+            $current_profile_picture = $user_dir . $user->ProfilePicture;
+
+            if (!move_uploaded_file($fileInfo['tmp_name'], $dest_path)) {
+                return [
+                    'isSuccess' => false,
+                    'error' => 'Error uploading file'
+                ];
+            }
+
+            if (file_exists($current_profile_picture) && is_file($current_profile_picture)) {
+                unlink($current_profile_picture);
+            }
+
+            $user->ProfilePicture = $fileName;
+        }
+
+        $user->Username = $username;
+
+        try {
+            $user->save();
+            $userData = self::FindUser($username, $password);
+            self::LoginUser($userData);
+        }
+        catch (\Exception $e) {
+            return [
+                'isSuccess' => false,
+                'error' => $e->getMessage()
+            ];
+        }
+
+        return [
+            'isSuccess' => true,
+        ];
+    }
+
+    public static function DeleteUserAvatar(int $userId)
+    {
+        $user = self::GetUserById($userId);
+        $user_dir = "images/user_avatars/";
+        $current_profile_picture = $user_dir . $user->ProfilePicture;
+
+        if (file_exists($current_profile_picture) && is_file($current_profile_picture)) {
+            unlink($current_profile_picture);
+        }
+
+        $user->ProfilePicture = null;
+
+        try {
+            $user->save();
+            return true;
+        }
+        catch (\Exception $e) {
+            return false;
+        }
+    }
+
+    private static function GetUserById(int $userId) {
+        $userData = self::findById($userId);
+        $user = new User();
+        $user->UserId = $userData["UserId"];
+        $user->Username = $userData["Username"];
+        $user->PasswordHash = $userData["PasswordHash"];
+        $user->ProfilePicture = $userData["ProfilePicture"];
+        $user->CreatedAt = $userData["CreatedAt"];
+        $user->IsAdmin = $userData["IsAdmin"];
+        return $user;
     }
 }

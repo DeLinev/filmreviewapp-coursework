@@ -13,10 +13,58 @@ class UsersController extends Controller {
 
     public function profileAction()
     {
-        if (!User::IsUserLoggedIn())
+        $user_id = User::GetCurrentUserId();
+        if (!$user_id)
             $this->redirect('/');
 
-        return $this->view();
+        $user = User::GetCurrentUser();
+
+        if ($this->isPost) {
+            if ($user_id != $this->post->UserId)
+                return $this->view(params: [
+                    'user' => $user,
+                    'error' => 'You tried to update a different user'
+                ]);
+
+            $result = User::UpdateCurrentUser($this->post->UserId, $this->post->Username,
+                $this->post->Password, $_FILES['ProfilePicture']);
+
+            if (!$result['isSuccess'])
+                return $this->view(params: [
+                    'user' => $user,
+                    'error' => $result['error']
+                ]);
+            else {
+                $updatedUser = User::GetCurrentUser();
+                return $this->view(params: [
+                    'user' => $updatedUser
+                ]);
+            }
+        }
+
+        return $this->view(params: [
+            'user' => $user
+        ]);
+    }
+
+    public function deleteAvatarAction(int $userId)
+    {
+        if (User::GetCurrentUserId() != $userId)
+            return [
+                'isSuccess' => false,
+                'error' => 'You tried to delete avatar of a different user'
+            ];
+
+        $isSuccess = User::DeleteUserAvatar($userId);
+        if ($isSuccess)
+            return [
+                'isSuccess' => true,
+            ];
+        else
+            return [
+                'isSuccess' => false,
+                'error' => 'Error occured while deleting the avatar'
+            ];
     }
 
     public function loginAction()
