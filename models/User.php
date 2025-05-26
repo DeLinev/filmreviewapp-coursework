@@ -160,6 +160,11 @@ class User extends Model
         }
     }
 
+    public static function FilterUsers(string $username): array
+    {
+        return Core::getInstance()->DbContext->call('FilterUsers', ["username" => $username]);
+    }
+
     private static function GetUserById(int $userId) {
         $userData = self::findById($userId);
         $user = new User();

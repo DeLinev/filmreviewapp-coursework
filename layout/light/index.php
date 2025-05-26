@@ -47,7 +47,7 @@ if (empty($Username)) {
         <?php endif; ?>
         <a href="/films"><i class="fa-solid fa-film"></i> Films</a>
         <a href="/about.html"><i class="fa-solid fa-list-ul"></i> Lists</a>
-        <a href="/contact.html"><i class="fa-solid fa-diagram-project"></i> Members</a>
+        <a href="/users"><i class="fa-solid fa-diagram-project"></i> Members</a>
         <a href="/contact.html"><i class="fa-solid fa-user-group"></i> Cast</a>
     </nav>
 </header>

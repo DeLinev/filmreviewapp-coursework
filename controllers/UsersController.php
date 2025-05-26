@@ -26,6 +26,13 @@ class UsersController extends Controller {
                     'error' => 'You tried to update a different user'
                 ]);
 
+            $username_error = self::ValidateUsername($this->post->Username);
+            if ($username_error)
+                return $this->view(params: [
+                    'user' => $user,
+                    'error' => $username_error
+                ]);
+
             $result = User::UpdateCurrentUser($this->post->UserId, $this->post->Username,
                 $this->post->Password, $_FILES['ProfilePicture']);
 
@@ -89,13 +96,17 @@ class UsersController extends Controller {
         if ($this->isPost) {
             $user = User::FindUserByUsername($this->post->username);
             if ($user)
-                $this->addErrorMessage('Invalid username');
+                $this->addErrorMessage('The username is already taken');
             if($this->post->password !== $this->post->password_repeat)
                 $this->addErrorMessage('Passwords do not match');
-            if (strlen($this->post->username) === 0)
-                $this->addErrorMessage('Username cannot be empty');
-            if (strlen($this->post->password) === 0)
-                $this->addErrorMessage('Password cannot be empty');
+
+            $username_error = self::ValidateUsername($this->post->username);
+            if ($username_error)
+                $this->addErrorMessage($username_error);
+
+            $password_error = self::ValidatePassword($this->post->password);
+            if ($password_error)
+                $this->addErrorMessage($password_error);
 
             if ($this->IsModelStateValid()) {
                 User::RegisterUser($this->post->username, $this->post->password);
@@ -109,5 +120,45 @@ class UsersController extends Controller {
     public function logoutAction() {
         User::LogoutUser();
         $this->redirect('/users/login');
+    }
+
+    public function getUsersAction(string $username = null)
+    {
+        if (empty($username))
+            $users = User::GetAll();
+        else
+            $users = User::FilterUsers($username);
+
+        return [
+            'users' => $users
+        ];
+    }
+
+    private static function ValidateUsername($username): ?string
+    {
+        $name_len = strlen($username);
+
+        if ($name_len === 0)
+            return 'Username cannot be empty';
+        if ($name_len > 25)
+            return 'Username cannot be longer than 25 characters';
+        if (!preg_match('/^[a-zA-Z0-9._-]{3,50}$/', $username))
+            return "Username can only contain letters, numbers, dots, underscores, or hyphens";
+
+        return null;
+    }
+
+    private static function ValidatePassword($password): ?string
+    {
+        $password_len = strlen($password);
+
+        if ($password_len === 0)
+            return 'Password cannot be empty';
+        if ($password_len > 25)
+            return 'Password cannot be longer than 25 characters';
+        if (!preg_match('/^[a-zA-Z0-9._-]{3,50}$/', $password))
+            return "Password can only contain letters, numbers, dots, underscores, or hyphens";
+
+        return null;
     }
 }
