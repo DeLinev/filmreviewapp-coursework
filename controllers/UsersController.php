@@ -11,6 +11,14 @@ class UsersController extends Controller {
         return $this->view();
     }
 
+    public function profileAction()
+    {
+        if (!User::IsUserLoggedIn())
+            $this->redirect('/');
+
+        return $this->view();
+    }
+
     public function loginAction()
     {
         if (User::IsUserLoggedIn())

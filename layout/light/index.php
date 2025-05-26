@@ -36,7 +36,7 @@ if (empty($Username)) {
         <div class="dropdown">
             <button class="dropbtn"><i class="fas fa-user"></i> <?= User::GetCurrentUserUsername() ?> <i class="fa-solid fa-caret-down"></i></button>
             <div class="dropdown-content">
-                <a href="/profile.html"><i class="fas fa-user-circle"></i> Profile</a>
+                <a href="/users/profile"><i class="fas fa-user-circle"></i> Profile</a>
                 <a href="/watchlist.html"><i class="fas fa-bookmark"></i> Watchlist</a>
                 <a href="/users/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
             </div>

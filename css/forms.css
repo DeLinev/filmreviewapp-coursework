@@ -3,9 +3,14 @@ form {
     flex-direction: column;
     justify-content: center;
     max-width: 350px;
-    margin: 80px auto 0 auto;
+    /*margin: 80px auto 0 auto;*/
+    margin: 0 auto;
     gap: 10px;
     height: 100%;
+}
+
+.margin-top {
+    margin: 80px auto 0 auto;
 }
 
 input[type="text"], input[type="password"] {
@@ -40,6 +45,81 @@ input[type="text"]:focus, input[type="password"]:focus {
 .form-btn:focus {
     outline: none;
     text-shadow: 0 0 15px white;
+}
+
+.button {
+    display: inline-block;
+    padding: 10px;
+    border-radius: 10px;
+    background-color: transparent;
+    border: 2px solid #495057;
+    text-align: center;
+    color: white;
+    cursor: pointer;
+    /*font-weight: bold;*/
+    /*font-style: italic;*/
+    font-size: 20px;
+    transition: border ease 0.5s;
+}
+
+.button:hover {
+    border: 2px solid white;
+    box-shadow: 0 0 15px white;
+}
+
+.button:focus {
+    border: 2px solid white;
+    box-shadow: 0 0 15px white;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+.avatar-preview {
+    width: 150px;
+    height: 150px;
+    border-radius: 100%;
+}
+
+.file-upload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    align-self: center;
+    justify-self: center;
+}
+
+.file-upload:hover .overlay {
+    opacity: 1;
+}
+
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 150px;
+    height: 150px;
+    background-color: rgba(0,0,0,0.3);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    border-radius: 50%;
+    font-size: 0.8rem;
+}
+
+.overlay span {
+    font-size: 20px;
+}
+
+.avatar-error {
+    color: lightcoral;
+    text-align: center;
 }
 
 .errors {
