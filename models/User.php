@@ -102,9 +102,15 @@ class User extends Model
 
         if (isset($fileInfo['name']) && $fileInfo['error'] === UPLOAD_ERR_OK) {
             $fileName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $fileInfo["name"]);
+            $info = pathinfo($fileName);
+            $fileName = $info['filename'] . '_' . $user->UserId . '.' . $info['extension'];
             $user_dir = "images/user_avatars/";
             $dest_path = $user_dir . $fileName;
             $current_profile_picture = $user_dir . $user->ProfilePicture;
+
+            if (file_exists($current_profile_picture) && is_file($current_profile_picture)) {
+                unlink($current_profile_picture);
+            }
 
             if (!move_uploaded_file($fileInfo['tmp_name'], $dest_path)) {
                 return [
@@ -113,9 +119,6 @@ class User extends Model
                 ];
             }
 
-            if (file_exists($current_profile_picture) && is_file($current_profile_picture)) {
-                unlink($current_profile_picture);
-            }
 
             $user->ProfilePicture = $fileName;
         }
@@ -163,6 +166,11 @@ class User extends Model
     public static function FilterUsers(string $username): array
     {
         return Core::getInstance()->DbContext->call('FilterUsers', ["username" => $username]);
+    }
+
+    public static function GetUserReviews(int $userId, int $currentUserId): array
+    {
+        return Core::getInstance()->DbContext->call('GetUserReviews', ["userId" => $userId, "currentUserId" => $currentUserId]);
     }
 
     private static function GetUserById(int $userId) {

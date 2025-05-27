@@ -8,6 +8,10 @@ use models\User;
 class UsersController extends Controller {
     public function indexAction(): array
     {
+        $user_id = User::GetCurrentUserId();
+        if (!$user_id)
+            $this->redirect('/');
+        
         return $this->view();
     }
 
@@ -54,24 +58,17 @@ class UsersController extends Controller {
         ]);
     }
 
-    public function deleteAvatarAction(int $userId)
+    public function detailsAction(int $id)
     {
-        if (User::GetCurrentUserId() != $userId)
-            return [
-                'isSuccess' => false,
-                'error' => 'You tried to delete avatar of a different user'
-            ];
+        $user_id = User::GetCurrentUserId();
+        if (!$user_id)
+            $this->redirect('/');
 
-        $isSuccess = User::DeleteUserAvatar($userId);
-        if ($isSuccess)
-            return [
-                'isSuccess' => true,
-            ];
-        else
-            return [
-                'isSuccess' => false,
-                'error' => 'Error occured while deleting the avatar'
-            ];
+        $user = User::findById($id);
+
+        return $this->view(params: [
+            'user' => $user
+        ]);
     }
 
     public function loginAction()
@@ -117,6 +114,26 @@ class UsersController extends Controller {
         return $this->view();
     }
 
+    public function deleteAvatarAction(int $userId)
+    {
+        if (User::GetCurrentUserId() != $userId)
+            return [
+                'isSuccess' => false,
+                'error' => 'You tried to delete avatar of a different user'
+            ];
+
+        $isSuccess = User::DeleteUserAvatar($userId);
+        if ($isSuccess)
+            return [
+                'isSuccess' => true,
+            ];
+        else
+            return [
+                'isSuccess' => false,
+                'error' => 'Error occured while deleting the avatar'
+            ];
+    }
+
     public function logoutAction() {
         User::LogoutUser();
         $this->redirect('/users/login');
@@ -132,6 +149,19 @@ class UsersController extends Controller {
         return [
             'users' => $users
         ];
+    }
+
+    public static function GetUserReviews(int $userId): array
+    {
+        $currentUserId = User::GetCurrentUserId();
+        if (!$currentUserId) {
+            http_response_code(403);
+            return ["error" => "You must be logged in to view users"];
+        }
+
+        $userReviews = User::GetUserReviews($userId, $currentUserId);
+
+        return ['userReviews' => $userReviews];
     }
 
     private static function ValidateUsername($username): ?string

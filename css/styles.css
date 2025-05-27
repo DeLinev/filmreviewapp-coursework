@@ -135,9 +135,17 @@ main {
 }
 
 .link {
+    text-decoration-color: transparent;
     text-underline-offset: 3px;
+    transition: text-decoration-color 0.3s;
 }
 
 .link:hover {
     text-decoration-color: green;
+}
+
+h3 {
+    border-bottom: 2px solid rgba(178, 178, 178, 0.5);
+    padding-bottom: 5px;
+    color: #b2b2b2;
 }

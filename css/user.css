@@ -1,0 +1,76 @@
+.user-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.avatar {
+    width: 130px;
+    height: 130px;
+}
+
+.date, .date * {
+    color: #b2b2b2;
+}
+
+h1 {
+    margin: 0;
+}
+
+.review-container {
+    display: flex;
+    gap: 10px;
+}
+
+.review-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.poster {
+    width: 100px;
+    border-radius: 5px;
+}
+
+.title {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.year {
+    color: #b2b2b2;
+    font-weight: 300;
+}
+
+.rating {
+    text-align: center;
+    width: 20px;
+    height: 20px;
+    line-height: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    border-radius: 3px;
+    background-color: #ffc107;
+    color: black;
+}
+
+.review-text {
+    color: #b2b2b2;
+}
+
+.review-date {
+    color: #b2b2b2;
+    font-style: italic;
+    font-size: 14px;
+}
+
+.review-date * {
+    color: #b2b2b2;
+}

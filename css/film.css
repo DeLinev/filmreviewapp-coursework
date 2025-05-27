@@ -150,11 +150,6 @@
     border-spacing: 10px;
 }
 
-h3 {
-    border-bottom: 2px solid rgba(178, 178, 178, 0.5);
-    padding-bottom: 5px;
-}
-
 .crew-table td {
     min-width: 100px;
 }
