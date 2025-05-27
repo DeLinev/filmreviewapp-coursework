@@ -55,7 +55,7 @@
     flex-direction: column;
 }
 
-#review-btn {
+.action-btn {
     padding: 10px;
     background-color: transparent;
     border: none;
@@ -67,24 +67,26 @@
     transition: text-decoration-color 0.3s;
 }
 
-#review-btn * {
+.action-btn * {
     color: white;
     transition: color 0.3s;
+}
+
+.action-btn:hover {
+    text-decoration-color: green;
+    text-underline-offset: 3px;
 }
 
 #review-btn:hover i {
     color: green;
 }
 
-#review-btn:hover {
-    text-decoration-color: green;
-    text-underline-offset: 3px;
+#add-watchlist-btn:hover i.fa-clock {
+    color: cornflowerblue;
 }
 
-.others-rating {
-    /*width: 250px;*/
-    /*height: 100px;*/
-    /*background-color: darkgray;*/
+#add-watchlist-btn:hover i.fa-circle-xmark {
+    color: lightcoral;
 }
 
 .title-secondary {
@@ -298,6 +300,19 @@
     color: lightcoral;
     font-size: 14px;
 }
+
+.actions div {
+    font-size: 20px;
+}
+
+/*.actions i {*/
+/*    font-size: 30px;*/
+/*    cursor: pointer;*/
+/*}*/
+
+/*.actions i.fa-clock {*/
+/*    color: cornflowerblue;*/
+/*}*/
 
 @media (max-width: 900px) {
     .film-info {

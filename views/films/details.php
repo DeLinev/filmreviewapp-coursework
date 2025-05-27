@@ -92,7 +92,10 @@ foreach ($crew as $crew_mem) {
     </div>
     <div class="rating-container">
         <div class="user-rating">
-                <button id="review-btn"><i class="fa-solid fa-pen"></i> <span id="review-btn-content">Write a review...<span></button>
+            <button id="review-btn" class="action-btn"><i class="fa-solid fa-pen"></i> <span
+                        id="review-btn-content">Write a review...<span></button>
+            <button id="add-watchlist-btn" class="action-btn"><i class="fa-solid fa-clock"></i> <span
+                        id="add-watchlist-content">Add To Watchlist<span></button>
         </div>
         <div class="others-rating">
             <div class="title-secondary">Average Rating</div>

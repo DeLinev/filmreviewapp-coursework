@@ -47,7 +47,6 @@ class DbContext {
         }
         $stmt->execute();
         return $stmt->rowCount();
-
     }
 
     public function delete($table, $where)

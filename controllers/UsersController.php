@@ -65,6 +65,8 @@ class UsersController extends Controller {
             $this->redirect('/');
 
         $user = User::findById($id);
+        if (!$user)
+            Core::getInstance()->error(404);
 
         return $this->view(params: [
             'user' => $user

@@ -52,6 +52,53 @@ class FilmsController extends Controller {
         return $this->view('views/films/index.php');
     }
 
+    public function addToWatchlistAction(int $filmId): array
+    {
+        $currentUserId = User::GetCurrentUserId();
+        if (!$currentUserId) {
+            http_response_code(403);
+            return ['error' => 'You must be logged in to add a watchlist'];
+        }
+
+        $result = Film::AddToWatchlist($filmId, $currentUserId);
+
+        if ($result['isSuccess'])
+            return ['isSuccess' => true];
+        else
+            return ['isSuccess' => false, 'error' => $result['error']];
+    }
+
+    public function removeFromWatchlistAction(int $filmId): array
+    {
+        $currentUserId = User::GetCurrentUserId();
+        if (!$currentUserId) {
+            http_response_code(403);
+            return ['error' => 'You must be logged in to add a watchlist'];
+        }
+
+        $result = Film::RemoveFromWatchlist($filmId, $currentUserId);
+
+        if ($result['isSuccess'])
+            return ['isSuccess' => true];
+        else
+            return ['isSuccess' => false, 'error' => $result['error']];
+    }
+
+    public function isInWatchlistAction(int $filmId): array {
+        $currentUserId = User::GetCurrentUserId();
+        if (!$currentUserId) {
+            http_response_code(403);
+            return ['error' => 'You must be logged in to see if the movie in a watchlist'];
+        }
+
+        $result = Film::IsInWatchList($filmId, $currentUserId);
+
+        if ($result['isSuccess'])
+            return ['isInWatchlist' => $result['isInWatchlist']];
+        else
+            return ['isInWatchlist' => false, 'error' => $result['error']];
+    }
+
     public function getReviewsAction(int $filmId): array
     {
         $currentUserId = User::GetCurrentUserId();

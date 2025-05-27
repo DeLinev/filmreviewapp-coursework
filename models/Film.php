@@ -77,4 +77,43 @@ class Film extends Model {
 
         return $filmData["AverageRating"];
     }
+
+    public static function AddToWatchlist(int $filmId, int $userId): array
+    {
+        try {
+            Core::getInstance()->DbContext->insert("userwatchlist", [
+                'UserID' => $userId,
+                'FilmID' => $filmId
+            ]);
+            return ['isSuccess' => true];
+        } catch (Exception $ex) {
+            return ['isSuccess' => false, 'error' => $ex->getMessage()];
+        }
+    }
+
+    public static function RemoveFromWatchlist(int $filmId, int $userId): array
+    {
+        try {
+            Core::getInstance()->DbContext->delete("userwatchlist", [
+                'UserID' => $userId,
+                'FilmID' => $filmId
+            ]);
+            return ['isSuccess' => true];
+        } catch (Exception $ex) {
+            return ['isSuccess' => false, 'error' => $ex->getMessage()];
+        }
+    }
+
+    public static function IsInWatchList(int $filmId, int $userId): array
+    {
+        try {
+            $result = Core::getInstance()->DbContext->call("CheckFilmInWatchList", [
+                'FilmID' => $filmId,
+                'UserID' => $userId
+            ]);
+            return ['isSuccess' => true, 'isInWatchlist' => $result[0]['IsInWatchList']];
+        } catch (Exception $ex) {
+            return ['isSuccess' => false, 'error' => $ex->getMessage()];
+        }
+    }
 }

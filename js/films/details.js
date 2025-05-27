@@ -8,9 +8,15 @@ let hasReview = false;
  * @type {Object}
  */
 let userReview;
+/**
+ * Is this film in current's user watchlist
+ * @type {boolean}
+ */
+let isInUsersWatchlist = false;
 
 LoadReviews();
 LoadCurrentUserReview();
+CheckUserWatchlist();
 
 let titles = document.querySelectorAll('.tab-title');
 let tabs = document.querySelectorAll('.tab');
@@ -26,6 +32,8 @@ for (let i = 0; i < titles.length; i++) {
     })
 
 }
+
+
 
 function LoadReviews() {
     const filmId = GetFilmId();
@@ -49,6 +57,35 @@ function LoadCurrentUserReview() {
     })
         .then(response => response.json())
         .then(data => SetCurrentUserReview(data));
+}
+
+function CheckUserWatchlist() {
+    let filmId = GetFilmId();
+    fetch(`http://coursework/films/isInWatchlist?filmId=${filmId}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+        .then(response => response.json())
+        .then(data => RenderWatchlistComponent(data.isInWatchlist))
+        .catch(error => console.error("Fetch error: ", error))
+}
+
+function RenderWatchlistComponent(isInWatchList) {
+    isInUsersWatchlist = isInWatchList;
+    let iconEl = document.querySelector('#add-watchlist-btn i');
+    let buttonTextSpan = document.querySelector('#add-watchlist-btn span');
+
+    if (isInWatchList) {
+        iconEl.classList.remove('fa-clock');
+        iconEl.classList.add('fa-circle-xmark');
+        buttonTextSpan.textContent = 'Remove From Watchlist';
+    }
+    else {
+        iconEl.classList.remove('fa-circle-xmark');
+        iconEl.classList.add('fa-clock');
+        buttonTextSpan.textContent = 'Add To Watchlist';
+    }
 }
 
 function GetFilmId() {
@@ -376,3 +413,25 @@ function UpdateRating(updatedRating) {
     let ratingDiv = document.querySelector('.film-rating');
     ratingDiv.innerText = updatedRating.toFixed(1);
 }
+
+// add to watchlist
+let watchlistButton = document.querySelector('#add-watchlist-btn');
+watchlistButton.addEventListener('click', () => {
+    RenderWatchlistComponent(!isInUsersWatchlist);
+    let endpoint;
+    if (isInUsersWatchlist)
+        endpoint = "addToWatchlist"
+    else
+        endpoint = "removeFromWatchlist"
+
+    console.log(endpoint);
+    let filmId = GetFilmId();
+    fetch(`http://coursework/films/${endpoint}?filmId=${filmId}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+        .then(response => response.json())
+        .then(data => console.log(data))
+        .catch(error => console.error("Fetch error: ", error))
+})
