@@ -124,9 +124,10 @@ function CreateReviewElement(review) {
     const reviewHeader = document.createElement('div');
     reviewHeader.classList.add('review-header');
 
-    const username = document.createElement('div');
-    username.classList.add('username');
+    const username = document.createElement('a');
+    username.classList.add('username', 'link');
     username.innerText = review.Username;
+    username.href = `/users/details?id=${review.UserID}`
 
     const rating = document.createElement('div');
     rating.classList.add('rating')
@@ -145,6 +146,18 @@ function CreateReviewElement(review) {
     let dateIcon = document.createElement('i');
     dateIcon.classList.add('fa-solid', 'fa-calendar-days')
 
+    let likesDivElement = CreateLikeContainer(review);
+
+    reviewHeader.append(username, rating);
+    date.append(dateIcon, ' ' + review.ReviewDate);
+    div.append(reviewTextDiv, date);
+    reviewContent.append(reviewHeader, div, likesDivElement);
+    reviewDiv.append(img, reviewContent);
+
+    return reviewDiv;
+}
+
+function CreateLikeContainer(review) {
     let likesDivElement = document.createElement('div');
     likesDivElement.classList.add('likes');
     if (review.IsLikedByCurrentUser) {
@@ -174,16 +187,9 @@ function CreateReviewElement(review) {
     likesCountDiv.classList.add('likes-count');
     likesCountDiv.innerText = review.LikesCount;
 
-    reviewHeader.append(username, rating);
-
     likesDivElement.append(likesIcon, likesCountDiv);
-    date.append(dateIcon, ' ' + review.ReviewDate);
-    div.append(reviewTextDiv, date);
-    reviewContent.append(reviewHeader, div, likesDivElement);
 
-    reviewDiv.append(img, reviewContent);
-
-    return reviewDiv;
+    return likesDivElement;
 }
 
 function SendLikeRequest(reviewId) {

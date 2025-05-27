@@ -151,7 +151,7 @@ class UsersController extends Controller {
         ];
     }
 
-    public static function GetUserReviews(int $userId): array
+    public static function getUserReviewsAction(int $userId): array
     {
         $currentUserId = User::GetCurrentUserId();
         if (!$currentUserId) {

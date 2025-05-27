@@ -1,19 +1,28 @@
-const review = {
-    ReviewID: 29,
-    FilmID: 14,
-    Title: "The Matrix",
-    Poster: "matrix.jpg",
-    ReleaseDate: "1999-03-31",
-    UserID: 2,
-    Rating: 5,
-    ReviewText: "nuh....",
-    ReviewDate: "2025-05-21 13:39:05",
-    LikesCount: 0,
-    IsLikedByCurrentUser: false
-};
+FetchUserReviews();
 
-let reviewsDiv = document.querySelector('#user-reviews');
-reviewsDiv.append(CreateReviewComponent(review));
+function FetchUserReviews() {
+    fetch(`http://coursework/users/getUserReviews?userId=${GetUserId()}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+        .then(response => response.json())
+        .then(data => RenderUserReviews(data.userReviews))
+        .catch(error => console.error('Fetch error:', error));
+}
+
+function RenderUserReviews(reviews) {
+    let reviewsDiv = document.querySelector('#user-reviews');
+    if (reviews.length === 0) {
+        let infoDiv = document.createElement('div');
+        infoDiv.classList.add('user-info');
+        infoDiv.textContent = "This user has not left any reviews"
+        reviewsDiv.appendChild(infoDiv);
+    }
+    for (let review of reviews) {
+        reviewsDiv.appendChild(CreateReviewComponent(review))
+    }
+}
 
 function CreateReviewComponent(review) {
     let reviewDiv = document.createElement('div');
@@ -50,8 +59,10 @@ function CreateReviewComponent(review) {
     reviewDateDiv.classList.add('review-date');
     reviewDateDiv.innerHTML = `<i class="fa-solid fa-calendar-days"></i> ${review.ReviewDate}`
 
+    let likesDiv = CreateLikeContainer(review);
+
     headerDiv.append(titleDiv, releaseDiv);
-    contentDiv.append(headerDiv, ratingDiv, reviewTextDiv, reviewDateDiv);
+    contentDiv.append(headerDiv, ratingDiv, reviewTextDiv, reviewDateDiv, likesDiv);
     reviewDiv.append(posterImg, contentDiv);
 
     return reviewDiv;
@@ -60,4 +71,65 @@ function CreateReviewComponent(review) {
 function GetYearFromDate(dateString) {
     const date = new Date(dateString);
     return date.getFullYear();
+}
+
+function CreateLikeContainer(review) {
+    let likesDivElement = document.createElement('div');
+    likesDivElement.classList.add('likes');
+    if (review.IsLikedByCurrentUser) {
+        likesDivElement.classList.add('active');
+    }
+
+    likesDivElement.addEventListener('click', (e) => {
+        let likesCountDiv = likesDivElement.querySelector('.likes-count');
+        let likesCount = parseInt(likesCountDiv.innerHTML);
+
+        if (likesDivElement.classList.contains('active')) {
+            likesCount--;
+            SendUnlikeRequest(review.ReviewID)
+        } else {
+            likesCount++;
+            SendLikeRequest(review.ReviewID)
+        }
+
+        likesCountDiv.innerText = ` ${likesCount}`;
+        likesDivElement.classList.toggle('active');
+    })
+
+    let likesIcon = document.createElement('i');
+    likesIcon.classList.add('fa-solid', 'fa-heart');
+
+    let likesCountDiv = document.createElement('div');
+    likesCountDiv.classList.add('likes-count');
+    likesCountDiv.innerText = review.LikesCount;
+
+    likesDivElement.append(likesIcon, likesCountDiv);
+
+    return likesDivElement;
+}
+
+function SendLikeRequest(reviewId) {
+    fetch(`http://coursework/films/likeReview?reviewId=${reviewId}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+        .then(response => response.json())
+        .then(data => console.log(data));
+}
+
+function SendUnlikeRequest(reviewId) {
+    fetch(`http://coursework/films/unlikeReview?reviewId=${reviewId}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+        .then(response => response.json())
+        .then(data => console.log(data));
+}
+
+function GetUserId() {
+    const queryString = window.location.search;
+    const urlParams = new URLSearchParams(queryString);
+    return urlParams.get('id');
 }

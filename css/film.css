@@ -24,7 +24,6 @@
 }
 
 .film-info {
-    /*background-color: green;*/
     display: flex;
     flex-direction: column;
     gap: 10px;
