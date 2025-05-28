@@ -41,8 +41,13 @@ foreach ($crew as $crew_mem) {
             <span class="title"><?= $film['Title'] ?></span>
             <span class="white"><?= $release_year ?></span>
             <span>Directed by</span>
-            <?php foreach ($directors as $director) {
+            <?php
+            $totalDirectors = count($directors);
+            foreach ($directors as $index => $director) {
                 echo "<a href='/cast/details?id=" . $director['PersonID'] . "' class='white link'>" . $director['FullName'] . "</a>";
+                if ($index < $totalDirectors - 1) {
+                    echo "<span>, </span>";
+                }
             }
             ?>
         </div>
@@ -67,11 +72,13 @@ foreach ($crew as $crew_mem) {
                     <?php
                         foreach ($crew_roles as $role) {
                             echo "<tr><td>$role</td>";
+                            echo "<td class='row'>";
                             foreach ($crew as $crew_mem) {
                                 if ($crew_mem['RoleName'] == $role) {
-                                    echo "<td><a href='/cast/details?id=" . $crew_mem['PersonID'] . "' class='crew-mem'>" . $crew_mem['FullName'] . "</a></td>";
+                                    echo "<a href='/cast/details?id=" . $crew_mem['PersonID'] . "' class='crew-mem'>" . $crew_mem['FullName'] . "</a>";
                                 }
                             }
+                            echo "</td>";
                         }
                     ?>
                 </table>
