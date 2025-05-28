@@ -93,6 +93,11 @@ input[type="text"]:focus, input[type="password"]:focus {
 
 .cancel-filter-btn i {
     color: #ffc107;
+    transition: color 0.3s;
+}
+
+.cancel-filter-btn:hover i {
+    color: #ad891c;
 }
 
 @media (min-width: 250px) {
