@@ -31,7 +31,6 @@ class Film extends Model {
         }
         else {
             $procedure = "FilterFilmsAndSortBy" . $sortBy;
-//            var_dump($procedure);
             return Core::getInstance()->DbContext->call($procedure, [
                 'year' => $year,
                 'genre' => $genre,

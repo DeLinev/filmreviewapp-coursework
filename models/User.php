@@ -173,6 +173,16 @@ class User extends Model
         return Core::getInstance()->DbContext->call('GetUserReviews', ["userId" => $userId, "currentUserId" => $currentUserId]);
     }
 
+    public static function GetUserWatchlist(int $userId, int $year = null, string $genre = null, string $title = null): array
+    {
+        return Core::getInstance()->DbContext->call('FilterWatchlist', [
+            "userId" => $userId,
+            "year" => $year,
+            "genre" => $genre,
+            "title" => $title
+        ]);
+    }
+
     private static function GetUserById(int $userId) {
         $userData = self::findById($userId);
         $user = new User();

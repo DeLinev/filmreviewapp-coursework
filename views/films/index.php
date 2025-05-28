@@ -61,6 +61,8 @@ $base_year = 1900;
                     ?>
                 </div>
             </div>
+
+            <a href="/films" class="cancel-filter-btn" title="Clear Filter"><i class="fa-solid fa-circle-xmark"></i></a>
         </div>
     </div>
 
