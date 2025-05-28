@@ -10,6 +10,16 @@
     justify-items: center;
 }
 
+.grid-element {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.grid-element-caption {
+    font-weight: bold;
+}
+
 .poster {
     width: 228px;
     height: 335px;

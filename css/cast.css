@@ -2,3 +2,47 @@
     justify-content: flex-start;
     margin-bottom: 20px;
 }
+
+.person {
+    display: flex;
+    gap: 20px;
+}
+
+.person i {
+    color: #b2b2b2;
+}
+
+.profile-picture {
+    width: 150px;
+    border-radius: 5px;
+    border: 1px solid darkgray;
+    box-sizing: border-box;
+}
+
+.profile-placeholder {
+    width: 150px;
+    height: 225px;
+    border: 1px solid darkgray;
+    border-radius: 5px;
+    background-position: center;
+    background-size: 100px;
+    background-repeat: no-repeat;
+    transition: border 0.1s;
+    box-sizing: border-box;
+}
+
+.person-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.name {
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.biography, .date {
+    font-size: 20px;
+    color: #b2b2b2;
+}

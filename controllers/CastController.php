@@ -4,16 +4,43 @@ namespace controllers;
 
 use classes\Controller;
 use models\People;
+use models\Role;
+use models\User;
 
 class CastController extends Controller {
     public function indexAction(string $name = null): array
     {
+        if (!User::IsUserLoggedIn())
+            $this->redirect('/');
+
         $get = array_filter($this->get->getAll(), fn($key) => $key !== 'route', ARRAY_FILTER_USE_KEY);
         $people = People::FilterCast($name);
 
         return $this->view(params: [
             'get' => $get,
             'people' => $people,
+        ]);
+    }
+
+    public function detailsAction(int $id, string $role = null): array
+    {
+        if (!User::IsUserLoggedIn())
+            $this->redirect('/');
+
+        if (!$role)
+            $role = People::GetMostPopularRole($id);
+
+        $person = People::findById($id);
+        $films = People::GetPersonFilms($id, $role);
+        $roles = Role::GetAll();
+        $get = array_filter($this->get->getAll(), fn($key) => $key !== 'route', ARRAY_FILTER_USE_KEY);
+        $get['role'] = $role;
+
+        return $this->view(params: [
+            'person' => $person,
+            'films' => $films,
+            'get' => $get,
+            'roles' => $roles,
         ]);
     }
 }

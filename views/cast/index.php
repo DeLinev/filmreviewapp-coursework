@@ -15,6 +15,7 @@ $films_dir = "/images/person_posters/";
     <form class="search-from">
         <input type="text" name="name" value="<?= key_exists('name', $get) ? $get['name'] : "" ?>" />
         <button class="submit">Search</button>
+        <a href="/cast" class="cancel-filter-btn" title="Clear Filter"><i class="fa-solid fa-circle-xmark"></i></a>
     </form>
 
     <div class="films-container">
@@ -24,6 +25,7 @@ $films_dir = "/images/person_posters/";
             $picture_file_path = $_SERVER['DOCUMENT_ROOT'] . $picture_path;
             $id = $person["PersonID"];
 
+            echo "<div class='grid-element'>";
             if ($person["ProfilePicture"] != null && file_exists($picture_file_path)) {
                 echo "
                     <a href='/cast/details?id=$id'>
@@ -37,6 +39,8 @@ $films_dir = "/images/person_posters/";
             else {
                 echo "<a href='/films/details/$id'><div class='poster no-image'></div></a>";
             }
+            echo "<span class='grid-element-caption'>" . $person['FullName'] . "</span>";
+            echo "</div>";
         }
         ?>
         <?php if (empty($people)): ?>

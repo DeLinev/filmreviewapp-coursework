@@ -18,10 +18,24 @@ class People extends Model
     public static string $primaryKey = 'PersonID';
     public static string $tableName = "people";
 
-    public static function FilterCast(string $name = null)
+    public static function FilterCast(string $name = null): array
     {
         return Core::getInstance()->DbContext->call('FilterCast', [
             'name' => $name
         ]);
+    }
+
+    public static function GetPersonFilms(int $personId, string $role): array
+    {
+        return Core::getInstance()->DbContext->call('GetPersonFilms', [
+            'personId' => $personId,
+            'role' => $role
+        ]);
+    }
+
+    public static function GetMostPopularRole(int $personId): string
+    {
+        $response  = Core::getInstance()->DbContext->call('GetMostPopularRoleForPerson', ['personId' => $personId]);
+        return $response[0]['RoleName'];
     }
 }
