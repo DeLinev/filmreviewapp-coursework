@@ -36,6 +36,8 @@ class People extends Model
     public static function GetMostPopularRole(int $personId): string
     {
         $response  = Core::getInstance()->DbContext->call('GetMostPopularRoleForPerson', ['personId' => $personId]);
+        if (empty($response))
+            return "Actor";
         return $response[0]['RoleName'];
     }
 }
