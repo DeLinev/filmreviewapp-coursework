@@ -3,7 +3,7 @@
 namespace controllers;
 
 use classes\Controller;
-use models\People;
+use models\Person;
 use models\Role;
 use models\User;
 
@@ -14,7 +14,7 @@ class CastController extends Controller {
             $this->redirect('/');
 
         $get = array_filter($this->get->getAll(), fn($key) => $key !== 'route', ARRAY_FILTER_USE_KEY);
-        $people = People::FilterCast($name);
+        $people = Person::FilterCast($name);
 
         return $this->view(params: [
             'get' => $get,
@@ -28,10 +28,10 @@ class CastController extends Controller {
             $this->redirect('/');
 
         if (!$role)
-            $role = People::GetMostPopularRole($id);
+            $role = Person::GetMostPopularRole($id);
 
-        $person = People::findById($id);
-        $films = People::GetPersonFilms($id, $role);
+        $person = Person::findById($id);
+        $films = Person::GetPersonFilms($id, $role);
         $roles = Role::GetAll();
         $get = array_filter($this->get->getAll(), fn($key) => $key !== 'route', ARRAY_FILTER_USE_KEY);
         $get['role'] = $role;

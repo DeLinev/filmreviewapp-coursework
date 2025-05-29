@@ -13,7 +13,7 @@ use classes\Model;
  * @property string DeathDate
  * @property string ProfilePicture
  */
-class People extends Model
+class Person extends Model
 {
     public static string $primaryKey = 'PersonID';
     public static string $tableName = "people";
