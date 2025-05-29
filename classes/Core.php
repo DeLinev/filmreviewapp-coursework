@@ -1,5 +1,8 @@
 <?php
 namespace classes;
+use classes\attributes\Authorize;
+use models\User;
+use ReflectionClass;
 use ReflectionMethod;
 
 class Core
@@ -45,8 +48,8 @@ class Core
 
         $route_parts = explode('/', $route);
         if (strlen($route_parts[0]) == 0) {
-            $route_parts[0] = 'films';
-            $route_parts[1] = 'index';
+            $route_parts[0] = 'users';
+            $route_parts[1] = 'login';
         }
         else if (count($route_parts) == 1) {
             $route_parts[1] = 'index';
@@ -67,6 +70,12 @@ class Core
         $method = $this->action . 'Action';
         if (!method_exists($controller, $method)) {
             $this->error(404);
+        }
+
+        $isSuccess = self::checkAuthorization($controller::class, $method);
+        if (!$isSuccess) {
+            header("Location: /");
+            die;
         }
 
         $ref = new ReflectionMethod($controller, $method);
@@ -101,5 +110,44 @@ class Core
             echo "<h1>Error {$code}</h1><p>The requested page could not be found.</p>";
         }
         exit;
+    }
+
+    public function checkAuthorization(string $class, string $method): bool
+    {
+        $isControllerAuth = false;
+        $isMethodAuth = false;
+        $userRoles = User::GetCurrentUserRoles();
+
+        $reflectionClass = new ReflectionClass($class);
+        $classAttributes = $reflectionClass->getAttributes(Authorize::class);
+        if (count($classAttributes) === 0)
+            $isControllerAuth = true;
+
+        if (!$isControllerAuth) {
+            foreach ($classAttributes as $attr) {
+                $auth = $attr->newInstance();
+                if (array_intersect($auth->roles, $userRoles)) {
+                    $isControllerAuth = true;
+                    break;
+                }
+            }
+        }
+
+        $classMethod = $reflectionClass->getMethod($method);
+        $methodAttributes = $classMethod->getAttributes(Authorize::class);
+        if (count($methodAttributes) === 0)
+            $isMethodAuth = true;
+
+        if (!$isMethodAuth) {
+            foreach ($methodAttributes as $attr) {
+                $auth = $attr->newInstance();
+                if (array_intersect($auth->roles, $userRoles)) {
+                    $isMethodAuth = true;
+                    break;
+                }
+            }
+        }
+
+        return $isControllerAuth && $isMethodAuth;
     }
 }

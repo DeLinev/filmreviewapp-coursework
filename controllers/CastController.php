@@ -2,11 +2,13 @@
 
 namespace controllers;
 
+use classes\attributes\Authorize;
 use classes\Controller;
 use models\Person;
 use models\Role;
 use models\User;
 
+#[Authorize('User')]
 class CastController extends Controller {
     public function indexAction(string $name = null): array
     {

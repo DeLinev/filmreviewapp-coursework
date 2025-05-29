@@ -2,10 +2,12 @@
 
 namespace controllers;
 
+use classes\attributes\Authorize;
 use classes\Controller;
 use models\Genre;
 use models\User;
 
+#[Authorize('User')]
 class ListsController extends Controller
 {
     public function watchlistAction(int $year = null, string $genre = null, string $title = null): array

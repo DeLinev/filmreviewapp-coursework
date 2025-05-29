@@ -40,6 +40,19 @@ class User extends Model
         return null;
     }
 
+    public static function GetCurrentUserRoles(): array
+    {
+        $currentUserId = self::GetCurrentUserId();
+        if (empty($currentUserId))
+            return [];
+
+        $response = Core::getInstance()->DbContext->call('GetUserRoles', [
+            'userId' => $currentUserId
+        ]);
+
+        return array_column($response, 'RoleName');
+    }
+
     public static function IsUserLoggedIn(): bool
     {
         return !empty(Core::getInstance()->session->get("user"));

@@ -1,6 +1,7 @@
 <?php
 namespace controllers;
 
+use classes\attributes\Authorize;
 use classes\Controller;
 use classes\Core;
 use models\Film;
@@ -30,9 +31,8 @@ class FilmsController extends Controller {
         ]);
     }
 
+    #[Authorize('User')]
     public function detailsAction(int $id): array {
-        if (!User::IsUserLoggedIn())
-            $this->redirect("/users/login");
 
         $film = Film::findById($id);
         if (!$film)

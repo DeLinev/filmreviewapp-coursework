@@ -1,26 +1,23 @@
 <?php
 namespace controllers;
 
+use classes\attributes\Authorize;
 use classes\Controller;
 use classes\Core;
 use models\User;
 
 class UsersController extends Controller {
+
+    #[Authorize('User')]
     public function indexAction(): array
     {
-        $user_id = User::GetCurrentUserId();
-        if (!$user_id)
-            $this->redirect('/');
-        
         return $this->view();
     }
 
+    #[Authorize('User')]
     public function profileAction()
     {
         $user_id = User::GetCurrentUserId();
-        if (!$user_id)
-            $this->redirect('/');
-
         $user = User::GetCurrentUser();
 
         if ($this->isPost) {
@@ -58,11 +55,10 @@ class UsersController extends Controller {
         ]);
     }
 
+    #[Authorize('User')]
     public function detailsAction(int $id)
     {
         $user_id = User::GetCurrentUserId();
-        if (!$user_id)
-            $this->redirect('/');
 
         $user = User::findById($id);
         if (!$user)
@@ -76,13 +72,13 @@ class UsersController extends Controller {
     public function loginAction()
     {
         if (User::IsUserLoggedIn())
-            $this->redirect('/');
+            $this->redirect('/films');
 
         if ($this->isPost) {
             $user = User::FindUser($this->post->username, $this->post->password);
             if (!empty($user)) {
                 User::LoginUser($user);
-                $this->redirect('/');
+                $this->redirect('/films');
             } else {
                 $this->addErrorMessage('Invalid username or password');
             }
