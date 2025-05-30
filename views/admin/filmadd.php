@@ -52,4 +52,5 @@ $default_poster = "../../images/film_posters/poster_placeholder.png";
     </div>
 </form>
 
+<script defer src="../../js/admin/posterHandle.js"></script>
 <script defer src="../../js/admin/filmadd.js"></script>

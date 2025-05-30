@@ -46,6 +46,7 @@ deleteAvatarBtn.addEventListener('click', (e) => {
         RequestAvatarDeletion();
         avatarPreview.src = placeholderImage;
         deleteAvatarBtn.style.display = 'none';
+        avatarInput.value = '';
     }
 })
 

@@ -4,17 +4,18 @@ namespace controllers;
 
 use classes\attributes\Authorize;
 use classes\Controller;
+use classes\Core;
 use models\Film;
 
 #[Authorize('Admin')]
 class AdminController extends Controller
 {
-    public function indexAction()
+    public function indexAction(): array
     {
         return $this->view();
     }
 
-    public function filmListAction(string $title = null)
+    public function filmListAction(string $title = null): array
     {
         if (empty($title))
             $films = Film::GetAll();
@@ -29,27 +30,11 @@ class AdminController extends Controller
         ]);
     }
 
-    public function filmAddAction() {
-        $isSuccess = false;
-        if ($this->isPost) {
-            $filmData = $this->post->getAll();
-            $filmData['posterInfo'] = $_FILES['poster'];
-            $errors = Film::AddFilm($filmData);
-
-            foreach ($errors as $error) {
-                $this->addErrorMessage($error);
-            }
-
-            if (empty($errors)) {
-                $isSuccess = true;
-            }
-        }
-
-
-        return $this->view(params: ['isSuccess' => $isSuccess]);
+    public function filmAddAction(): array {
+        return $this->view();
     }
 
-    public function filmAddAsyncAction() {
+    public function filmAddAsyncAction(): array {
         $isSuccess = false;
         $errors = [];
         if ($this->isPost) {
@@ -63,5 +48,37 @@ class AdminController extends Controller
         }
 
         return ['isSuccess' => $isSuccess, 'errors' => $errors];
+    }
+
+    public function filmUpdateAction(int $id): array
+    {
+        $film = Film::findById($id);
+        if (empty($film)) {
+            Core::getInstance()->error(404);
+        }
+
+        return $this->view(params: ['film' => $film]);
+    }
+
+    public function filmUpdateAsyncAction(int $filmId): array
+    {
+        $isSuccess = false;
+        $errors = [];
+        if ($this->isPost) {
+            $filmData = $this->post->getAll();
+            $filmData['posterInfo'] = $_FILES['poster'];
+            $errors = Film::UpdateFilm($filmId, $filmData);
+
+            if (empty($errors)) {
+                $isSuccess = true;
+            }
+        }
+
+        return ['isSuccess' => $isSuccess, 'errors' => $errors];
+    }
+
+    public function deletePosterAction(int $filmId): array {
+        $isSuccess = Film::DeletePoster($filmId);
+        return ['isSuccess' => $isSuccess];
     }
 }

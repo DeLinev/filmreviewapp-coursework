@@ -1,6 +1,7 @@
 <?php
 /** @var $films */
 /** @var $get */
+$this->Title = "Film List";
 ?>
 
 <link rel="stylesheet" href="..\..\css\admin.css">
@@ -45,7 +46,7 @@
         <td><?= $film['TotalRatings'] ?></td>
         <td><?= $film['AddedDate'] ?></td>
         <td>
-            <a href="#" class="link underline-visible">edit</a>
+            <a href="/admin/filmUpdate?id=<?=$film['FilmID']?>" class="link underline-visible">edit</a>
             <a href="#" class="link underline-visible">delete</a>
             <a href="#" class="link underline-visible">details</a>
         </td>

@@ -166,6 +166,93 @@ class Film extends Model {
         return [];
     }
 
+    public static function UpdateFilm($filmId, array $filmData): array
+    {
+        $errors = self::validate($filmData);
+        if (!empty($errors))
+            return $errors;
+
+        $film = self::GetFilmById($filmId);
+        if (!$film)
+            return ['error' => 'Film not found'];
+
+        $film->Title = $filmData['title'];
+        $film->ReleaseDate = $filmData['releaseDate'];
+        $film->Runtime = $filmData['runtime'];
+        $film->Plot = $filmData['plot'];
+
+        $posterName = $filmData['posterInfo']['name'];
+        $posterError = $filmData['posterInfo']['error'];
+        $tmpName = $filmData['posterInfo']['tmp_name'];
+
+        if (!empty($posterName) && $posterError === UPLOAD_ERR_OK) {
+            $posterName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $posterName);
+            $fileInfo = pathinfo($posterName);
+            $fileName = $fileInfo['filename'] . "_" . $filmId . "." . $fileInfo['extension'];
+
+            $filmDir = "images/film_posters/";
+            $destPath = $filmDir . $fileName;
+            $currentPoster = $filmDir . $film->Poster;
+
+            if (file_exists($currentPoster) && is_file($currentPoster)) {
+                unlink($currentPoster);
+            }
+
+            if (!move_uploaded_file($tmpName, $destPath)) {
+                return [
+                    'FileUploadException' => 'Error uploading file'
+                ];
+            }
+
+            $film->Poster = $fileName;
+        }
+
+        try {
+            $film->save();
+        } catch (Exception $ex) {
+            return ['DbException' => $ex->getMessage()];
+        }
+
+        return [];
+    }
+
+    public static function DeletePoster(int $filmId): bool {
+        $film = self::GetFilmById($filmId);
+        $filmDir = "images/film_posters/";
+        $currentPoster = $filmDir . $film->Poster;
+
+        if (file_exists($currentPoster) && is_file($currentPoster)) {
+            unlink($currentPoster);
+        }
+
+        $film->Poster = null;
+
+        try {
+            $film->save();
+            return true;
+        }
+        catch (Exception $e) {
+            return false;
+        }
+    }
+
+    private static function GetFilmById(int $filmId): ?Film
+    {
+        $filmData = self::findById($filmId);
+        if (!$filmData)
+            return null;
+
+        $film = new Film();
+        $film->FilmID = $filmData['FilmID'];
+        $film->Title = $filmData['Title'];
+        $film->ReleaseDate = $filmData['ReleaseDate'];
+        $film->Runtime = $filmData['Runtime'];
+        $film->Plot = $filmData['Plot'];
+        $film->Poster = $filmData['Poster'];
+
+        return $film;
+    }
+
     public static function validate(array $data): array
     {
         $errors = [];
