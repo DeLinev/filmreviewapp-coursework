@@ -51,6 +51,9 @@ if (empty($Username)) {
             <a href="/users"><i class="fa-solid fa-diagram-project"></i> Members</a>
             <a href="/cast"><i class="fa-solid fa-user-group"></i> Cast</a>
         <?php endif; ?>
+        <?php if (User::IsAdmin()): ?>
+            <a href="/admin"><i class="fa-solid fa-screwdriver-wrench"></i> Admin Panel</a>
+        <?php endif; ?>
     </nav>
 </header>
 
@@ -59,10 +62,12 @@ if (empty($Username)) {
 <footer class="footer">
     <div class="footer-links">
         <nav class="nav-bar">
-            <a href="/home.html"><i class="fa-solid fa-film"></i> Films</a>
-            <a href="/about.html"><i class="fa-solid fa-list-ul"></i> Lists</a>
-            <a href="/contact.html"><i class="fa-solid fa-diagram-project"></i> Members</a>
-            <a href="/contact.html"><i class="fa-solid fa-user-group"></i> Cast</a>
+            <a href="/films"><i class="fa-solid fa-film"></i> Films</a>
+            <?php if (User::IsUserLoggedIn()): ?>
+                <a href="/about.html"><i class="fa-solid fa-list-ul"></i> Lists</a>
+                <a href="/users"><i class="fa-solid fa-diagram-project"></i> Members</a>
+                <a href="/cast"><i class="fa-solid fa-user-group"></i> Cast</a>
+            <?php endif; ?>
         </nav>
     </div>
     <div>© 2025 FilmReviews, Inc</div>

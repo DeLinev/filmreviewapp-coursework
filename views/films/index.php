@@ -84,7 +84,7 @@ $base_year = 1900;
                     </a>";
                 }
                 else {
-                    echo "<a href='/films/details/$id'><div class='poster no-image'></div></a>";
+                    echo "<a href='/films/details?id=$id'><div class='poster no-image'></div></a>";
                 }
             }
         ?>

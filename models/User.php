@@ -12,7 +12,6 @@ use classes\Core;
  * @property string PasswordHash
  * @property string ProfilePicture
  * @property string CreatedAt
- * @property int IsAdmin
  */
 class User extends Model
 {
@@ -56,6 +55,15 @@ class User extends Model
     public static function IsUserLoggedIn(): bool
     {
         return !empty(Core::getInstance()->session->get("user"));
+    }
+
+    public static function IsAdmin(): bool
+    {
+        $roles = self::GetCurrentUserRoles();
+        if (in_array("Admin", $roles))
+            return true;
+
+        return false;
     }
 
     public static function GetCurrentUserId(): ?int
@@ -204,7 +212,6 @@ class User extends Model
         $user->PasswordHash = $userData["PasswordHash"];
         $user->ProfilePicture = $userData["ProfilePicture"];
         $user->CreatedAt = $userData["CreatedAt"];
-        $user->IsAdmin = $userData["IsAdmin"];
         return $user;
     }
 }

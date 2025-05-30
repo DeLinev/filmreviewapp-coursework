@@ -24,11 +24,11 @@ if ($user['ProfilePicture'] && file_exists($user_dir . $user['ProfilePicture']))
         <div class="overlay">
             <span>Change</span>
         </div>
-        <div class="delete-avatar" style="display: <?= $has_profile_picture ? "block" : "none" ?>">
+        <div class="delete-image" style="display: <?= $has_profile_picture ? "block" : "none" ?>">
             <i class="fa-solid fa-square-minus"></i>
         </div>
     </label>
-    <div class="avatar-error" id="avatar-error"></div>
+    <div class="image-error" id="avatar-error"></div>
     <input type="file" name="ProfilePicture" accept="image/*" id="avatar-input">
     <input type="hidden" name="UserId" id="UserId" value="<?= $user['UserId'] ?>" />
     <div class="form-element">

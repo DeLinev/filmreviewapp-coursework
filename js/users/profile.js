@@ -1,7 +1,7 @@
 const avatarInput = document.getElementById('avatar-input');
 const avatarPreview = document.getElementById('avatar-preview');
 const avatarError = document.getElementById('avatar-error');
-const deleteAvatarBtn = document.querySelector('.delete-avatar');
+const deleteAvatarBtn = document.querySelector('.delete-image');
 const defaultAvatar = avatarPreview.src;
 const placeholderImage = "../../images/user_avatars/users_avatar_placeholder.png";
 

@@ -4,6 +4,7 @@ namespace models;
 
 use classes\Model;
 use classes\Core;
+use DateTime;
 use Exception;
 
 /**
@@ -114,5 +115,92 @@ class Film extends Model {
         } catch (Exception $ex) {
             return ['isSuccess' => false, 'error' => $ex->getMessage()];
         }
+    }
+
+    public static function AddFilm(array $filmData): array
+    {
+        $errors = self::validate($filmData);
+        if (!empty($errors))
+            return $errors;
+
+        $newFilm = new Film();
+        $newFilm->Title = $filmData['title'];
+        $newFilm->ReleaseDate = $filmData['releaseDate'];
+        $newFilm->Runtime = $filmData['runtime'];
+        $newFilm->Plot = $filmData['plot'];
+
+        try {
+            $newFilm->save();
+        } catch (Exception $ex) {
+            return ['DbException' => $ex->getMessage()];
+        }
+
+        $filmId = Core::getInstance()->DbContext->getLastInsertedId();
+
+        $posterName = $filmData['posterInfo']['name'];
+        $posterError = $filmData['posterInfo']['error'];
+        $tmpName = $filmData['posterInfo']['tmp_name'];
+
+        if (!empty($posterName) && $posterError === UPLOAD_ERR_OK) {
+            $posterName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $posterName);
+            $fileInfo = pathinfo($posterName);
+            $fileName = $fileInfo['filename'] . "_" . $filmId . "." . $fileInfo['extension'];
+
+            $filmDir = "images/film_posters/";
+            $destPath = $filmDir . $fileName;
+            if (!move_uploaded_file($tmpName, $destPath)) {
+                return [
+                    'FileUploadException' => 'Error uploading file'
+                ];
+            }
+
+            $newFilm->FilmID = $filmId;
+            $newFilm->Poster = $fileName;
+            try {
+                $newFilm->save();
+            } catch (Exception $ex) {
+                return ['DbException' => $ex->getMessage()];
+            }
+        }
+
+        return [];
+    }
+
+    public static function validate(array $data): array
+    {
+        $errors = [];
+
+        if (empty($data['title'])) {
+            $errors['title'] = 'Title is required.';
+        } elseif (!is_string($data['title']) || mb_strlen($data['title']) > 255) {
+            $errors['title'] = 'Title must be a string up to 255 characters.';
+        }
+
+        if (empty($data['releaseDate'])) {
+            $errors['releaseDate'] = 'Release Date is required.';
+        }
+        else {
+            $d = DateTime::createFromFormat('Y-m-d', $data['releaseDate']);
+            if (!($d && $d->format('Y-m-d') === $data['releaseDate'])) {
+                $errors['releaseDate'] = 'Release date must be a valid date in YYYY-MM-DD format.';
+            }
+        }
+
+        if (empty($data['runtime']))
+        {
+            $errors['runtime'] = 'Runtime is required.';
+        }
+        elseif (!ctype_digit($data['runtime']) || (int)$data['runtime'] <= 0) {
+            $errors['runtime'] = 'Runtime must be a positive integer.';
+        }
+
+        if (empty($data['plot'])) {
+            $errors['plot'] = 'Plot is required.';
+        }
+        elseif (!is_string($data['plot'])) {
+            $errors['plot'] = 'Plot must be a string.';
+        }
+
+        return $errors;
     }
 }

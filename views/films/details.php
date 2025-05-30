@@ -52,6 +52,7 @@ foreach ($crew as $crew_mem) {
             ?>
         </div>
         <div class="plot"><?= $film['Plot'] ?></div>
+        <div>Runtime: <span class="white"><?= $film['Runtime'] ?> mins</span></div>
         <div class="crew">
             <div class="row">
                 <button class="tab-title active-tab-title">Cast</button>
