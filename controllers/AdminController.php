@@ -48,4 +48,20 @@ class AdminController extends Controller
 
         return $this->view(params: ['isSuccess' => $isSuccess]);
     }
+
+    public function filmAddAsyncAction() {
+        $isSuccess = false;
+        $errors = [];
+        if ($this->isPost) {
+            $filmData = $this->post->getAll();
+            $filmData['posterInfo'] = $_FILES['poster'];
+            $errors = Film::AddFilm($filmData);
+
+            if (empty($errors)) {
+                $isSuccess = true;
+            }
+        }
+
+        return ['isSuccess' => $isSuccess, 'errors' => $errors];
+    }
 }

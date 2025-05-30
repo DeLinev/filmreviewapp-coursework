@@ -32,27 +32,23 @@ $default_poster = "../../images/film_posters/poster_placeholder.png";
     <div class="column-container">
         <div class="form-element">
             <label for="title">Title</label>
-            <input type="text" name="title" id="title" value="<?=$this->controller->post->title?>">
+            <input type="text" name="title" id="title" value="<?=$this->controller->post->title?>" required>
         </div>
         <div class="form-element">
             <label for="releaseDate">Release Date</label>
-            <input type="date" name="releaseDate" id="releaseDate" value="<?=$this->controller->post->releaseDate?>">
+            <input type="date" name="releaseDate" id="releaseDate" value="<?=$this->controller->post->releaseDate?>" required>
         </div>
         <div class="form-element">
             <label for="runtime">Runtime</label>
-            <input type="number" min="1" name="runtime" id="runtime" value="<?=$this->controller->post->runtime?>">
+            <input type="number" min="1" name="runtime" id="runtime" value="<?=$this->controller->post->runtime?>" required>
         </div>
         <div class="form-element">
             <label for="plot">Plot</label>
-            <textarea name="plot" id="plot"><?=$this->controller->post->plot?></textarea>
+            <textarea name="plot" id="plot" required><?=$this->controller->post->plot?></textarea>
         </div>
         <input type="submit" value="Add" class="button">
-        <?php if (!empty($error_messages)): ?>
-            <div class="errors"><?=$error_messages?></div>
-        <?php endif ?>
-        <?php if ($isSuccess): ?>
-            <div class="success">Film was successfully created</div>
-        <?php endif; ?>
+        <div class="errors"></div>
+        <div class="success"></div>
     </div>
 </form>
 

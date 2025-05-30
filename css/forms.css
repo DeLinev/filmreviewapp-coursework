@@ -185,15 +185,26 @@ input[type="file"] {
 .errors {
     color: #ffc107;
     text-align: center;
+    border-radius: 5px;
 }
 
 .success {
     color: green;
     text-align: center;
+    border-radius: 5px;
 }
 
 @media (max-width: 625px) {
     .column-container input {
         min-width: auto;
     }
+}
+
+@keyframes flashGreen {
+    from { background-color: #b1b1b1; } /* light green */
+    to   { background-color: transparent; }
+}
+
+.flash-success {
+    animation: flashGreen 1s ease-out;
 }
