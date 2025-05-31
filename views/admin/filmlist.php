@@ -47,7 +47,7 @@ $this->Title = "Film List";
         <td><?= $film['AddedDate'] ?></td>
         <td>
             <a href="/admin/filmUpdate?id=<?=$film['FilmID']?>" class="link underline-visible">edit</a>
-            <a href="#" class="link underline-visible">delete</a>
+            <a href="/admin/filmDelete?id=<?=$film['FilmID']?>" class="link underline-visible">delete</a>
             <a href="#" class="link underline-visible">details</a>
         </td>
     </tr>

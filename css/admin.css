@@ -48,6 +48,14 @@ tr td:first-child {
     text-align: center;
 }
 
+.align-left-table tr td {
+    text-align: left;
+}
+
+.align-left-table tr td:first-child {
+    font-weight: bold;
+}
+
 .align-center {
     horiz-align: center;
 }
@@ -71,6 +79,7 @@ tr td:first-child {
 }
 
 .underline-visible {
+    text-decoration: underline;
     text-decoration-color: green;
 }
 

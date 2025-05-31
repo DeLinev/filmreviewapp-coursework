@@ -81,4 +81,19 @@ class AdminController extends Controller
         $isSuccess = Film::DeletePoster($filmId);
         return ['isSuccess' => $isSuccess];
     }
+
+    public function filmDeleteAction(int $id): array
+    {
+        $film = Film::findById($id);
+        if (empty($film)) {
+            Core::getInstance()->error(404);
+        }
+
+        if ($this->isPost) {
+            Film::deleteById($id);
+            $this->redirect('/admin/filmList');
+        }
+
+        return $this->view(params: ['film' => $film]);
+    }
 }

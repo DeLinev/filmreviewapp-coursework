@@ -137,6 +137,7 @@ main {
 .link {
     text-decoration-color: transparent;
     text-underline-offset: 3px;
+    cursor: pointer;
     transition: text-decoration-color 0.3s;
 }
 
