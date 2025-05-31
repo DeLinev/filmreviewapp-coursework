@@ -48,7 +48,7 @@ $this->Title = "Film List";
         <td>
             <a href="/admin/filmUpdate?id=<?=$film['FilmID']?>" class="link underline-visible">edit</a>
             <a href="/admin/filmDelete?id=<?=$film['FilmID']?>" class="link underline-visible">delete</a>
-            <a href="#" class="link underline-visible">details</a>
+            <a href="/admin/filmDetails?id=<?=$film['FilmID']?>" class="link underline-visible">details</a>
         </td>
     </tr>
     <?php endforeach; ?>

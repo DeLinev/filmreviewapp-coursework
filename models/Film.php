@@ -236,6 +236,34 @@ class Film extends Model {
         }
     }
 
+    public static function AddGenreToFilm(int $filmId, int $genreId): array
+    {
+        try {
+            Core::getInstance()->DbContext->insert('filmgenres', [
+                'FilmID' => $filmId,
+                'GenreID' => $genreId
+            ]);
+        } catch (Exception $ex) {
+            return ['error' => $ex->getMessage()];
+        }
+
+        return [];
+    }
+
+    public static function RemoveGenreFromFilm(int $filmId, int $genreId): array
+    {
+        try {
+            Core::getInstance()->DbContext->delete('filmgenres', [
+                'FilmID' => $filmId,
+                'GenreID' => $genreId
+            ]);
+        } catch (Exception $ex) {
+            return ['error' => $ex->getMessage()];
+        }
+
+        return [];
+    }
+
     private static function GetFilmById(int $filmId): ?Film
     {
         $filmData = self::findById($filmId);

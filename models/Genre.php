@@ -3,6 +3,7 @@
 namespace models;
 
 use classes\Model;
+use Exception;
 
 /**
  * @property int GenreId

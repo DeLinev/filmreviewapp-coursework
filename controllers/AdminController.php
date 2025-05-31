@@ -6,8 +6,9 @@ use classes\attributes\Authorize;
 use classes\Controller;
 use classes\Core;
 use models\Film;
+use models\Genre;
 
-#[Authorize('Admin')]
+//#[Authorize('Admin')]
 class AdminController extends Controller
 {
     public function indexAction(): array
@@ -95,5 +96,67 @@ class AdminController extends Controller
         }
 
         return $this->view(params: ['film' => $film]);
+    }
+
+    public function filmDetailsAction(int $id): array
+    {
+        $film = Film::findById($id);
+        if (!$film)
+            Core::getInstance()->error(404);
+
+        $crew = Film::GetFilmCrew($id);
+        $genres = Film::GetFilmGenres($id);
+        $allGenres = Genre::GetAll();
+
+        return $this->view(params: [
+            'film' => $film,
+            'crew' => $crew,
+            'genres' => $genres,
+            'allGenres' => $allGenres
+        ]);
+    }
+
+    public function addGenreToFilmAction(): array
+    {
+        if ($this->isPost) {
+            $input = json_decode(file_get_contents("php://input"), true);
+
+            if (!$input || !isset($input['filmId'], $input['genreId'])) {
+                http_response_code(400);
+                return ['error' => 'Invalid data'];
+            }
+
+            $response = Film::AddGenreToFilm($input['filmId'], $input['genreId']);
+
+            if (empty($response))
+                return ['isSuccess' => true];
+            else {
+                return ['isSuccess' => false, 'errors' => $response];
+            }
+        }
+
+        return ['error' => 'Method must be POST'];
+    }
+
+    public function removeGenreFromFilmAction(): array
+    {
+        if ($this->isPost) {
+            $input = json_decode(file_get_contents("php://input"), true);
+
+            if (!$input || !isset($input['filmId'], $input['genreId'])) {
+                http_response_code(400);
+                return ['error' => 'Invalid data'];
+            }
+
+            $response = Film::RemoveGenreFromFilm($input['filmId'], $input['genreId']);
+
+            if (empty($response))
+                return ['isSuccess' => true];
+            else {
+                return ['isSuccess' => false, 'errors' => $response];
+            }
+        }
+
+        return ['error' => 'Method must be POST'];
     }
 }
