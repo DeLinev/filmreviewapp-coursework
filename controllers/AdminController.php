@@ -10,7 +10,7 @@ use models\Genre;
 use models\Person;
 use models\Role;
 
-//#[Authorize('Admin')]
+#[Authorize('Admin')]
 class AdminController extends Controller
 {
     public function indexAction(): array
@@ -209,5 +209,87 @@ class AdminController extends Controller
         }
 
         return ['error' => 'Method must be POST'];
+    }
+
+    public function personListAction(): array
+    {
+        $people = Person::GetAll();
+
+        return $this->view(params: ['people' => $people]);
+    }
+
+    public function personAddAction(): array
+    {
+        return $this->view();
+    }
+
+    public function personAddAsyncAction(): array {
+        $isSuccess = false;
+        $errors = [];
+        if ($this->isPost) {
+            $personData = $this->post->getAll();
+            $personData['posterInfo'] = $_FILES['poster'];
+            $errors = Person::AddPerson($personData);
+
+            if (empty($errors)) {
+                $isSuccess = true;
+            }
+        }
+
+        return ['isSuccess' => $isSuccess, 'errors' => $errors];
+    }
+
+    public function personUpdateAction(int $id): array
+    {
+        $person = Person::findById($id);
+        if (!$person)
+            Core::getInstance()->error(404);
+
+        return $this->view(params: ['person' => $person]);
+    }
+
+    public function personUpdateAsyncAction(int $personId): array {
+        $isSuccess = false;
+        $errors = [];
+        if ($this->isPost) {
+            $personData = $this->post->getAll();
+            $personData['posterInfo'] = $_FILES['poster'];
+            $errors = Person::UpdatePerson($personId, $personData);
+
+            if (empty($errors)) {
+                $isSuccess = true;
+            }
+        }
+
+        return ['isSuccess' => $isSuccess, 'errors' => $errors];
+    }
+
+    public function deletePersonPosterAction(int $personId): array
+    {
+        $isSuccess = Person::DeletePersonProfilePicture($personId);
+        return ['isSuccess' => $isSuccess];
+    }
+
+    public function personDetailsAction(int $id): array
+    {
+        $person = Person::findById($id);
+        if (!$person)
+            Core::getInstance()->error(404);
+
+        return $this->view(params: ['person' => $person]);
+    }
+
+    public function personDeleteAction(int $id): array
+    {
+        $person = Person::findById($id);
+        if (!$person)
+            Core::getInstance()->error(404);
+
+        if ($this->isPost) {
+            Person::deleteById($id);
+            $this->redirect('/admin/personList');
+        }
+
+        return $this->view(params: ['person' => $person]);
     }
 }

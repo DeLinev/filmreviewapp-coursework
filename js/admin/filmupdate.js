@@ -16,11 +16,11 @@ form.addEventListener('submit', (e) => {
         body: formData
     })
         .then(response => response.json())
-        .then(data => HandleAddFilmRequest(data))
+        .then(data => HandleUpdateFilmRequest(data))
         .catch(error => console.error('Fetch error:', error));
 });
 
-function HandleAddFilmRequest(data) {
+function HandleUpdateFilmRequest(data) {
     console.log(data);
     successDiv.innerHTML = '';
     errorDiv.innerHTML = '';
@@ -51,14 +51,14 @@ deletePosterButton.addEventListener('click', (e) => {
     e.preventDefault();
 
     if (confirm('Are you sure you want to delete this poster?')) {
-        RequestAvatarDeletion();
+        RequestPosterDeletion();
         posterPreview.src = placeholderImage;
         deletePosterButton.style.display = 'none';
         posterInputEl.value = '';
     }
 });
 
-function RequestAvatarDeletion() {
+function RequestPosterDeletion() {
     console.log('Making request to delete poster')
     let filmId = GetFilmId();
     fetch(`http://coursework/admin/deletePoster?filmId=${filmId}`, {

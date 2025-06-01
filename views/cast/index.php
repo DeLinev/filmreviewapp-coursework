@@ -37,7 +37,7 @@ $films_dir = "/images/person_posters/";
                     </a>";
             }
             else {
-                echo "<a href='/films/details/$id'><div class='poster no-image'></div></a>";
+                echo "<a href='/cast/details?id=$id'><div class='poster no-image'></div></a>";
             }
             echo "<span class='grid-element-caption'>" . $person['FullName'] . "</span>";
             echo "</div>";

@@ -4,6 +4,7 @@ namespace controllers;
 
 use classes\attributes\Authorize;
 use classes\Controller;
+use classes\Core;
 use models\Person;
 use models\Role;
 use models\User;
@@ -29,10 +30,13 @@ class CastController extends Controller {
         if (!User::IsUserLoggedIn())
             $this->redirect('/');
 
+        $person = Person::findById($id);
+        if (!$person)
+            Core::getInstance()->error(404);
+
         if (!$role)
             $role = Person::GetMostPopularRole($id);
 
-        $person = Person::findById($id);
         $films = Person::GetPersonFilms($id, $role);
         $roles = Role::GetAll();
         $get = array_filter($this->get->getAll(), fn($key) => $key !== 'route', ARRAY_FILTER_USE_KEY);

@@ -4,6 +4,8 @@ namespace models;
 
 use classes\Core;
 use classes\Model;
+use DateTime;
+use Exception;
 
 /**
  * @property int PersonID
@@ -39,5 +41,172 @@ class Person extends Model
         if (empty($response))
             return "Actor";
         return $response[0]['RoleName'];
+    }
+
+    public static function AddPerson(array $personData): array
+    {
+        $errors = self::validate($personData);
+        if (!empty($errors))
+            return $errors;
+
+        $newPerson = new Person();
+        $newPerson->FullName = $personData['fullname'];
+        $newPerson->Biography = $personData['biography'];
+        $newPerson->BirthDate = empty($personData['birthdate']) ? null : $personData['birthdate'];
+        $newPerson->DeathDate = empty($personData['deathdate']) ? null : $personData['deathdate'];
+
+        try {
+            $newPerson->save();
+        } catch (Exception $e) {
+            return ['DbException' => $e->getMessage()];
+        }
+
+        $personId = Core::getInstance()->DbContext->getLastInsertedId();
+
+        $posterName = $personData['posterInfo']['name'];
+        $posterError = $personData['posterInfo']['error'];
+        $tmpName = $personData['posterInfo']['tmp_name'];
+
+        if (!empty($posterName) && $posterError === UPLOAD_ERR_OK) {
+            $posterName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $posterName);
+            $fileInfo = pathinfo($posterName);
+            $fileName = $fileInfo['filename'] . "_" . $personId . "." . $fileInfo['extension'];
+
+            $peopleDir = "images/person_posters/";
+            $destPath = $peopleDir . $fileName;
+            if (!move_uploaded_file($tmpName, $destPath)) {
+                return [
+                    'FileUploadException' => 'Error uploading file'
+                ];
+            }
+
+            $newPerson->PersonID = $personId;
+            $newPerson->ProfilePicture = $fileName;
+
+            try {
+                $newPerson->save();
+            } catch (Exception $ex) {
+                return ['DbException' => $ex->getMessage()];
+            }
+        }
+
+        return [];
+    }
+
+    public static function UpdatePerson(int $personId, array $personData): array
+    {
+        $errors = self::validate($personData);
+        if (!empty($errors))
+            return $errors;
+
+        $person = self::GetPersonById($personId);
+        if (!$person)
+            return ['error' => 'Person not found'];
+
+        $person->FullName = $personData['fullname'];
+        $person->Biography = $personData['biography'];
+        $person->BirthDate = empty($personData['birthdate']) ? null : $personData['birthdate'];
+        $person->DeathDate = empty($personData['deathdate']) ? null : $personData['deathdate'];
+
+        $posterName = $personData['posterInfo']['name'];
+        $posterError = $personData['posterInfo']['error'];
+        $tmpName = $personData['posterInfo']['tmp_name'];
+
+        if (!empty($posterName) && $posterError === UPLOAD_ERR_OK) {
+            $posterName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $posterName);
+            $fileInfo = pathinfo($posterName);
+            $fileName = $fileInfo['filename'] . "_" . $personId . "." . $fileInfo['extension'];
+
+            $peopleDir = "images/person_posters/";
+            $destPath = $peopleDir . $fileName;
+            $currentPoster = $peopleDir . $person->ProfilePicture;
+
+            if (file_exists($currentPoster) && is_file($currentPoster)) {
+                unlink($currentPoster);
+            }
+
+            if (!move_uploaded_file($tmpName, $destPath)) {
+                return [
+                    'FileUploadException' => 'Error uploading file'
+                ];
+            }
+
+            $person->ProfilePicture = $fileName;
+        }
+
+        try {
+            $person->save();
+        } catch (Exception $ex) {
+            return ['DbException' => $ex->getMessage()];
+        }
+
+        return [];
+    }
+
+    public static function DeletePersonProfilePicture($personId): bool
+    {
+        $person = self::GetPersonById($personId);
+        $peopleDir = "images/person_posters/";
+        $currentProfilePicture = $peopleDir . $person->ProfilePicture;
+
+        if (file_exists($currentProfilePicture) && is_file($currentProfilePicture)) {
+            unlink($currentProfilePicture);
+        }
+
+        $person->ProfilePicture = null;
+
+        try {
+            $person->save();
+            return true;
+        } catch (Exception $ex) {
+            return false;
+        }
+    }
+
+    public static function GetPersonById(int $personId): ?Person
+    {
+        $personData = self::findById($personId);
+        if (!$personData)
+            return null;
+
+        $person = new Person();
+        $person->PersonID = $personData['PersonID'];
+        $person->FullName = $personData['FullName'];
+        $person->Biography = $personData['Biography'];
+        $person->BirthDate = $personData['BirthDate'];
+        $person->DeathDate = $personData['DeathDate'];
+        $person->ProfilePicture = $personData['ProfilePicture'];
+        return $person;
+    }
+
+    public static function validate(array $data): array
+    {
+        $errors = [];
+
+        if (empty($data['fullname'])) {
+            $errors['fullname'] = 'Full name is required.';
+        } elseif (!is_string($data['fullname']) || mb_strlen($data['fullname']) > 100) {
+            $errors['fullname'] = 'Full name must be a string up to 100 characters.';
+        }
+
+        if (isset($data['biography']) && !is_string($data['biography'])) {
+            $errors['biography'] = 'Biography must be a string.';
+        }
+
+        if (!empty($data['birthdate'])) {
+            $d = DateTime::createFromFormat('Y-m-d', $data['birthdate']);
+            if (!($d && $d->format('Y-m-d') === $data['birthdate'])) {
+                $errors['birthdate'] = 'Birth date must be a valid date in YYYY-MM-DD format.';
+            }
+        }
+
+        if (!empty($data['deathdate'])) {
+            $d = DateTime::createFromFormat('Y-m-d', $data['deathdate']);
+            if (!($d && $d->format('Y-m-d') === $data['deathdate'])) {
+                $errors['deathdate'] = 'Death date must be a valid date in YYYY-MM-DD format.';
+            }
+        }
+
+        return $errors;
     }
 }
