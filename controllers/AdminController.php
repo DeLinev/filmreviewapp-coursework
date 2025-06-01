@@ -7,6 +7,8 @@ use classes\Controller;
 use classes\Core;
 use models\Film;
 use models\Genre;
+use models\Person;
+use models\Role;
 
 //#[Authorize('Admin')]
 class AdminController extends Controller
@@ -107,13 +109,62 @@ class AdminController extends Controller
         $crew = Film::GetFilmCrew($id);
         $genres = Film::GetFilmGenres($id);
         $allGenres = Genre::GetAll();
+        $allCrewMembers = Person::GetAll();
+        $allRoles = Role::GetAll();
 
         return $this->view(params: [
             'film' => $film,
             'crew' => $crew,
             'genres' => $genres,
-            'allGenres' => $allGenres
+            'allGenres' => $allGenres,
+            'allCrewMembers' => $allCrewMembers,
+            'allRoles' => $allRoles
         ]);
+    }
+
+    public function addCrewmemToFilmAction(): array
+    {
+        if ($this->isPost) {
+            $input = json_decode(file_get_contents("php://input"), true);
+
+            if (!$input || !isset($input['filmId'], $input['personId'], $input['roleId'])) {
+                http_response_code(400);
+                return ['error' => 'Invalid data'];
+            }
+
+            $response = Film::AddCrewmemToFilm($input['filmId'], $input['personId'], $input['roleId']);
+
+            if (empty($response)) {
+                return ['isSuccess' => true];
+            }
+            else {
+                return ['isSuccess' => false, 'errors' => $response];
+            }
+        }
+
+        return ['error' => 'Method must be POST'];
+    }
+
+    public function removeCrewmemFromFilmAction(): array
+    {
+        if ($this->isPost) {
+            $input = json_decode(file_get_contents("php://input"), true);
+
+            if (!$input || !isset($input['filmId'], $input['personId'], $input['roleId'])) {
+                http_response_code(400);
+                return ['error' => 'Invalid data'];
+            }
+
+            $response = Film::RemoveCrewmemFromFilm($input['filmId'], $input['personId'], $input['roleId']);
+
+            if (empty($response))
+                return ['isSuccess' => true];
+            else {
+                return ['isSuccess' => false, 'errors' => $response];
+            }
+        }
+
+        return ['error' => 'Method must be POST'];
     }
 
     public function addGenreToFilmAction(): array

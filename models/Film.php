@@ -264,6 +264,36 @@ class Film extends Model {
         return [];
     }
 
+    public static function AddCrewmemToFilm(int $filmId, int $personId, int $roleId): array
+    {
+        try {
+            Core::getInstance()->DbContext->insert('filmcredits', [
+                'FilmID' => $filmId,
+                'PersonID' => $personId,
+                'RoleTypeID' => $roleId
+            ]);
+        } catch (Exception $ex) {
+            return ['error' => $ex->getMessage()];
+        }
+
+        return [];
+    }
+
+    public static function RemoveCrewmemFromFilm(int $filmId, int $personId, int $roleId): array
+    {
+        try {
+            Core::getInstance()->DbContext->delete('filmcredits', [
+                'FilmID' => $filmId,
+                'PersonID' => $personId,
+                'RoleTypeID' => $roleId
+            ]);
+        } catch (Exception $ex) {
+            return ['error' => $ex->getMessage()];
+        }
+
+        return [];
+    }
+
     private static function GetFilmById(int $filmId): ?Film
     {
         $filmData = self::findById($filmId);
