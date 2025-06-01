@@ -292,4 +292,78 @@ class AdminController extends Controller
 
         return $this->view(params: ['person' => $person]);
     }
+
+    public function genreListAction(): array
+    {
+        return $this->view(params: ['genres' => Genre::GetAll()]);
+    }
+
+    public function genreAddAction(): array
+    {
+        return $this->view();
+    }
+
+    public function genreAddAsyncAction(): array
+    {
+        $isSuccess = false;
+        $errors = [];
+        if ($this->isPost) {
+            $personData = $this->post->getAll();
+            $errors = Genre::AddGenre($personData);
+
+            if (empty($errors)) {
+                $isSuccess = true;
+            }
+        }
+
+        return ['isSuccess' => $isSuccess, 'errors' => $errors];
+    }
+
+    public function genreUpdateAction(int $id): array
+    {
+        $genre = Genre::findById($id);
+        if (!$genre)
+            Core::getInstance()->error(404);
+
+        return $this->view(params: ['genre' => $genre]);
+    }
+
+    public function genreUpdateAsyncAction(int $genreId): array
+    {
+        $isSuccess = false;
+        $errors = [];
+        if ($this->isPost) {
+            $genreData = $this->post->getAll();
+            $errors = Genre::UpdateGenre($genreId, $genreData);
+
+            if (empty($errors)) {
+                $isSuccess = true;
+            }
+        }
+
+        return ['isSuccess' => $isSuccess, 'errors' => $errors];
+    }
+
+    public function genreDetailsAction(int $id): array
+    {
+        $genre = Genre::findById($id);
+        if (!$genre)
+            Core::getInstance()->error(404);
+
+        return $this->view(params: ['genre' => $genre]);
+    }
+
+    public function genreDeleteAction(int $id): array
+    {
+        $genre = Genre::findById($id);
+        if (!$genre)
+            Core::getInstance()->error(404);
+
+        if ($this->isPost) {
+            Genre::deleteById($id);
+            $this->redirect('/admin/genreList');
+        }
+
+        return $this->view(params: ['genre' => $genre]);
+    }
 }
