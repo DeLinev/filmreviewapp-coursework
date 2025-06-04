@@ -151,6 +151,11 @@ class FilmsController extends Controller {
                 return ['error' => 'Invalid rating'];
             }
 
+            if (strlen($input['reviewText']) > 300) {
+                http_response_code(400);
+                return ['error' => 'Review text is too long'];
+            }
+
             $reviewId = Review::AddReview($input['filmId'], $input['rating'], $input['reviewText']);
             $userData = User::GetCurrentUser();
             $updatedRating = Film::GetRating($input['filmId']);

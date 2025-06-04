@@ -71,6 +71,7 @@ textarea {
     font-family: "Sriracha", cursive;
     font-size: 30px;
     transition: text-shadow 0.3s ease;
+    box-shadow: none;
 }
 
 .form-btn:hover {
@@ -80,6 +81,7 @@ textarea {
 .form-btn:focus {
     outline: none;
     text-shadow: 0 0 15px white;
+    box-shadow: none;
 }
 
 .button {

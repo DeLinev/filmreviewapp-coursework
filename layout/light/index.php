@@ -63,13 +63,12 @@ if (empty($Username)) {
         <nav class="nav-bar">
             <a href="/films"><i class="fa-solid fa-film"></i> Films</a>
             <?php if (User::IsUserLoggedIn()): ?>
-                <a href="/about.html"><i class="fa-solid fa-list-ul"></i> Lists</a>
                 <a href="/users"><i class="fa-solid fa-diagram-project"></i> Members</a>
                 <a href="/cast"><i class="fa-solid fa-user-group"></i> Cast</a>
             <?php endif; ?>
         </nav>
     </div>
-    <div>© 2025 FilmReviews, Inc</div>
+    <div>© 2025 FilmReviews</div>
 </footer>
 </div>
 </body>

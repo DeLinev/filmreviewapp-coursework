@@ -129,18 +129,6 @@ class User extends Model
             $dest_path = $user_dir . $fileName;
             $current_profile_picture = $user_dir . $user->ProfilePicture;
 
-            if (file_exists($current_profile_picture) && is_file($current_profile_picture)) {
-                unlink($current_profile_picture);
-            }
-
-            if (!move_uploaded_file($fileInfo['tmp_name'], $dest_path)) {
-                return [
-                    'isSuccess' => false,
-                    'error' => 'Error uploading file'
-                ];
-            }
-
-
             $user->ProfilePicture = $fileName;
         }
 
@@ -148,13 +136,25 @@ class User extends Model
 
         try {
             $user->save();
+
+            if (isset($current_profile_picture) && file_exists($current_profile_picture) && is_file($current_profile_picture)) {
+                unlink($current_profile_picture);
+            }
+
+            if (isset($dest_path) && !move_uploaded_file($fileInfo['tmp_name'], $dest_path)) {
+                return [
+                    'isSuccess' => false,
+                    'error' => 'Error uploading file'
+                ];
+            }
+
             $userData = self::FindUser($username, $password);
             self::LoginUser($userData);
         }
         catch (\Exception $e) {
             return [
                 'isSuccess' => false,
-                'error' => $e->getMessage()
+                'error' => 'Error saving profile data. Most likely user with this name already exists'
             ];
         }
 

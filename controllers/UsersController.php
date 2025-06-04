@@ -88,6 +88,9 @@ class UsersController extends Controller {
     }
 
     public function registerAction() {
+        if (User::IsUserLoggedIn())
+            $this->redirect('/films');
+
         if ($this->isPost) {
             $user = User::FindUserByUsername($this->post->username);
             if ($user)
