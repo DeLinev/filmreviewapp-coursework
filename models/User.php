@@ -134,7 +134,7 @@ class User extends Model
                 return $updateResult;
             }
 
-            self::finalizeFileOperations($fileResult, $userModel);
+            self::finalizeFileOperations($fileResult);
 
             self::refreshUserSession($username, $password);
 
