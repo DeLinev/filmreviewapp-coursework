@@ -51,6 +51,11 @@ class Genre extends Model
         return [];
     }
 
+    public static function FilterGenres(string $genreName): array
+    {
+        return Core::getInstance()->DbContext->call('FilterGenres', ['GenreName' => $genreName]);
+    }
+
     public static function GetGenreById($genreID): ?Genre
     {
         $genreData = self::findById($genreID);

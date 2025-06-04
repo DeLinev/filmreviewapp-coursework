@@ -10,6 +10,13 @@ $this->Title = "Genre List";
 <div class="pb-10">
     <a href="/admin/genreAdd" class="btn btn-primary">Add Genre</a>
 </div>
+<div class="pb-10">
+    <form method="get" class="justify-start">
+        <input type="text" name="genreName" value="<?=$this->controller->get->genreName?>"/>
+        <button class="submit">Search</button>
+        <a href="/admin/genreList" class="cancel-filter-btn" title="Clear Filter"><i class="fa-solid fa-circle-xmark"></i></a>
+    </form>
+</div>
 <div class="scroll">
     <table class="table table-striped table-hover">
         <thead>

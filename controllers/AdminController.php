@@ -211,9 +211,12 @@ class AdminController extends Controller
         return ['error' => 'Method must be POST'];
     }
 
-    public function personListAction(): array
+    public function personListAction(string $name = null): array
     {
-        $people = Person::GetAll();
+        if (empty($name))
+            $people = Person::GetAll();
+        else
+            $people = Person::FilterCast($name);
 
         return $this->view(params: ['people' => $people]);
     }
@@ -293,9 +296,14 @@ class AdminController extends Controller
         return $this->view(params: ['person' => $person]);
     }
 
-    public function genreListAction(): array
+    public function genreListAction(string $genreName = null): array
     {
-        return $this->view(params: ['genres' => Genre::GetAll()]);
+        if (empty($genreName))
+            $genres = Genre::GetAll();
+        else
+            $genres = Genre::FilterGenres($genreName);
+
+        return $this->view(params: ['genres' => $genres]);
     }
 
     public function genreAddAction(): array

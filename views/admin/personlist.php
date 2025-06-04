@@ -10,6 +10,13 @@ $this->Title = "Cast and Crew"
 <div class="pb-10">
     <a href="/admin/personAdd" class="btn btn-primary">Add Person</a>
 </div>
+<div class="pb-10">
+    <form method="get" class="justify-start">
+        <input type="text" name="name" value="<?=$this->controller->get->name?>"/>
+        <button class="submit">Search</button>
+        <a href="/admin/personList" class="cancel-filter-btn" title="Clear Filter"><i class="fa-solid fa-circle-xmark"></i></a>
+    </form>
+</div>
 <div class="scroll">
     <table class="table table-striped table-hover">
         <thead>
