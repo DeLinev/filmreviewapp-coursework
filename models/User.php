@@ -18,6 +18,10 @@ class User extends Model
     public static string $tableName = "users";
     public static string $primaryKey = "UserId";
 
+    private const AVATAR_DIRECTORY = 'images/user_avatars/';
+    private const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+    private const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
     public static function FindUser($username, $password): ?array
     {
         $rows = self::findByCondition(["Username" => $username]);
@@ -111,8 +115,49 @@ class User extends Model
         $user->save();
     }
 
-    public static function UpdateCurrentUser(int $userId, string $username, string $password, array $fileInfo) {
+    public static function UpdateCurrentUser(int $userId, string $username, string $password, ?array $fileInfo = null): array
+    {
+        try {
+            $user = self::validateUserAndPassword($userId, $password);
+            if (!$user['isSuccess']) {
+                return $user;
+            }
+            $userModel = $user['user'];
+
+            $fileResult = self::handleFileUpload($fileInfo, $userModel);
+            if (!$fileResult['isSuccess']) {
+                return $fileResult;
+            }
+
+            $updateResult = self::updateUserData($userModel, $username, $fileResult['newFileName'] ?? null);
+            if (!$updateResult['isSuccess']) {
+                return $updateResult;
+            }
+
+            self::finalizeFileOperations($fileResult, $userModel);
+
+            self::refreshUserSession($username, $password);
+
+            return ['isSuccess' => true];
+
+        } catch (\Exception $e) {
+            return [
+                'isSuccess' => false,
+                'error' => 'An unexpected error occurred while updating your profile'
+            ];
+        }
+    }
+
+    private static function validateUserAndPassword(int $userId, string $password): array
+    {
         $user = User::GetUserById($userId);
+
+        if (!$user) {
+            return [
+                'isSuccess' => false,
+                'error' => 'User not found'
+            ];
+        }
 
         if (!password_verify($password, $user->PasswordHash)) {
             return [
@@ -121,46 +166,115 @@ class User extends Model
             ];
         }
 
-        if (isset($fileInfo['name']) && $fileInfo['error'] === UPLOAD_ERR_OK) {
-            $fileName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $fileInfo["name"]);
-            $info = pathinfo($fileName);
-            $fileName = $info['filename'] . '_' . $user->UserId . '.' . $info['extension'];
-            $user_dir = "images/user_avatars/";
-            $dest_path = $user_dir . $fileName;
-            $current_profile_picture = $user_dir . $user->ProfilePicture;
+        return [
+            'isSuccess' => true,
+            'user' => $user
+        ];
+    }
 
-            $user->ProfilePicture = $fileName;
+    private static function handleFileUpload(?array $fileInfo, $user): array
+    {
+        if (!$fileInfo || !isset($fileInfo['name']) || $fileInfo['error'] !== UPLOAD_ERR_OK) {
+            return ['isSuccess' => true];
         }
 
-        $user->Username = $username;
-
-        try {
-            $user->save();
-
-            if (isset($current_profile_picture) && file_exists($current_profile_picture) && is_file($current_profile_picture)) {
-                unlink($current_profile_picture);
-            }
-
-            if (isset($dest_path) && !move_uploaded_file($fileInfo['tmp_name'], $dest_path)) {
-                return [
-                    'isSuccess' => false,
-                    'error' => 'Error uploading file'
-                ];
-            }
-
-            $userData = self::FindUser($username, $password);
-            self::LoginUser($userData);
+        $validationResult = self::validateUploadedFile($fileInfo);
+        if (!$validationResult['isSuccess']) {
+            return $validationResult;
         }
-        catch (\Exception $e) {
-            return [
-                'isSuccess' => false,
-                'error' => 'Error saving profile data. Most likely user with this name already exists'
-            ];
-        }
+
+        $newFileName = self::generateSafeFileName($fileInfo['name'], $user->UserId);
 
         return [
             'isSuccess' => true,
+            'newFileName' => $newFileName,
+            'tempPath' => $fileInfo['tmp_name'],
+            'destPath' => self::AVATAR_DIRECTORY . $newFileName,
+            'oldFilePath' => self::AVATAR_DIRECTORY . $user->ProfilePicture
         ];
+    }
+
+    private static function validateUploadedFile(array $fileInfo): array
+    {
+        if ($fileInfo['size'] > self::MAX_FILE_SIZE) {
+            return [
+                'isSuccess' => false,
+                'error' => 'File size exceeds 5MB limit'
+            ];
+        }
+
+        $extension = strtolower(pathinfo($fileInfo['name'], PATHINFO_EXTENSION));
+        if (!in_array($extension, self::ALLOWED_EXTENSIONS)) {
+            return [
+                'isSuccess' => false,
+                'error' => 'Invalid file type. Only images are allowed'
+            ];
+        }
+
+        $imageInfo = getimagesize($fileInfo['tmp_name']);
+        if ($imageInfo === false) {
+            return [
+                'isSuccess' => false,
+                'error' => 'Invalid image file'
+            ];
+        }
+
+        return ['isSuccess' => true];
+    }
+
+    private static function generateSafeFileName(string $originalName, int $userId): string
+    {
+        $info = pathinfo($originalName);
+        $extension = strtolower($info['extension'] ?? '');
+        $baseName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $info['filename']);
+
+        return $baseName . '_' . $userId . '_' . time() . '.' . $extension;
+    }
+
+    private static function updateUserData($user, string $username, ?string $newFileName): array
+    {
+        try {
+            $user->Username = $username;
+
+            if ($newFileName) {
+                $user->ProfilePicture = $newFileName;
+            }
+
+            $user->save();
+
+            return ['isSuccess' => true];
+
+        } catch (\Exception $e) {
+            return [
+                'isSuccess' => false,
+                'error' => 'Username already exists or invalid data provided'
+            ];
+        }
+    }
+
+    private static function finalizeFileOperations(array $fileResult): void
+    {
+        if (!isset($fileResult['destPath'])) {
+            return;
+        }
+
+        if (!move_uploaded_file($fileResult['tempPath'], $fileResult['destPath'])) {
+            throw new \RuntimeException('Failed to save uploaded file');
+        }
+
+        if (isset($fileResult['oldFilePath']) &&
+            file_exists($fileResult['oldFilePath']) &&
+            is_file($fileResult['oldFilePath']) &&
+            $fileResult['oldFilePath'] !== $fileResult['destPath']) {
+
+            unlink($fileResult['oldFilePath']);
+        }
+    }
+
+    private static function refreshUserSession(string $username, string $password): void
+    {
+        $userData = self::FindUser($username, $password);
+        self::LoginUser($userData);
     }
 
     public static function DeleteUserAvatar(int $userId)
