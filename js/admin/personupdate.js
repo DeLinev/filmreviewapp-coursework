@@ -26,7 +26,7 @@ function HandleUpdatePersonRequest(data) {
     errorDiv.innerHTML = '';
 
     if (data.isSuccess) {
-        successDiv.textContent = "Film was successfully updated";
+        successDiv.textContent = "Person was successfully updated";
 
         successDiv.classList.remove('flash-success');
         void successDiv.offsetWidth;

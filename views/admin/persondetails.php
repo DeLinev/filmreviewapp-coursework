@@ -32,7 +32,7 @@ $this->Title = "Person Details";
         </tr>
         <tr>
             <td>Profile Picture</td>
-            <td class="break-all"><?= $film['ProfilePicture'] ?? "None" ?></td>
+            <td class="break-all"><?= $person['ProfilePicture'] ?? "None" ?></td>
         </tr>
     </table>
 </div>
