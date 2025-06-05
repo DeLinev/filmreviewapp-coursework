@@ -318,6 +318,68 @@ class User extends Model
         ]);
     }
 
+    public static function FilterUserWatchlistWithPagination(
+        int $userId,
+        int $year = null,
+        string $genre = null,
+        string $title = null,
+        int $limit = 5,
+        int $offset = 0,
+    ) : array {
+        return Core::getInstance()->DbContext->call('FilterUserWatchlistWithPagination', [
+           'userId' => $userId,
+           'year' => $year,
+           'genre' => $genre,
+           'title' => $title,
+           'limit' => $limit,
+           'offset' => $offset,
+        ]);
+    }
+
+    public static function CountFilteredUserWatchlist(
+        int $userId,
+        int $year = null,
+        string $genre = null,
+        string $title = null
+    ) : int {
+        $result = Core::getInstance()->DbContext->call('CountFilteredUserWatchlist', [
+            'userId' => $userId,
+            'year' => $year,
+            'genre' => $genre,
+            'title' => $title
+        ]);
+
+        return $result[0]['total_count'] ?? 0;
+    }
+
+    public static function GetPaginatedUserWatchlist(
+        int $userId,
+        int $year = null,
+        string $genre = null,
+        string $title = null,
+        int $page = 1,
+        int $perPage = 5
+    ) : array {
+        $offset = ($page - 1) * $perPage;
+        $films = self::FilterUserWatchlistWithPagination($userId, $year, $genre, $title, $perPage, $offset);
+        $totalCount = self::CountFilteredUserWatchlist($userId, $year, $genre, $title);
+        $totalPages = ceil($totalCount / $perPage);
+
+        return [
+            'films' => $films,
+            'pagination' => [
+                'current_page' => $page,
+                'per_page' => $perPage,
+                'total_count' => $totalCount,
+                'total_pages' => $totalPages,
+                'has_prev' => $page > 1,
+                'has_next' => $page < $totalPages,
+                'prev_page' => $page > 1 ? $page - 1 : null,
+                'next_page' => $page < $totalPages ? $page + 1 : null
+            ]
+        ];
+    }
+
     private static function GetUserById(int $userId) {
         $userData = self::findById($userId);
         $user = new User();

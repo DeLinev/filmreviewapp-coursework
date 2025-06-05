@@ -10,22 +10,28 @@ use models\User;
 #[Authorize('User')]
 class ListsController extends Controller
 {
-    public function watchlistAction(int $year = null, string $genre = null, string $title = null): array
-    {
-        $user_id = User::GetCurrentUserId();
+    public function watchlistAction(
+        int $year = null,
+        string $genre = null,
+        string $title = null,
+        int $page = 1,
+        int $perPage = 5
+    ) : array {
+        $userId = User::GetCurrentUserId();
 
         if (empty($title)) {
             $title = null;
         }
 
-        $films = User::GetUserWatchlist($user_id, $year, $genre, $title);
+        $page = max(1, $page);
+        $perPage = max(1, min(100, $perPage));
+        $paginationData = User::GetPaginatedUserWatchlist($userId, $year, $genre, $title, $page, $perPage);
         $genres = Genre::GetAll();
-        $get = array_filter($this->get->getAll(), fn($key) => $key !== 'route', ARRAY_FILTER_USE_KEY);
 
         return $this->view(params: [
-            'films' => $films,
+            'films' => $paginationData['films'],
             'genres' => $genres,
-            'get' => $get
+            'pagination' => $paginationData['pagination']
         ]);
     }
 }

@@ -15,11 +15,9 @@ class CastController extends Controller {
     {
         $page = max(1, $page);
         $perPage = max(1, min(100, $perPage));
-//        $get = array_filter($this->get->getAll(), fn($key) => $key !== 'route', ARRAY_FILTER_USE_KEY);
         $paginationData = Person::GetPaginatedCast($name, $page, $perPage);
 
         return $this->view(params: [
-//            'get' => $get,
             'people' => $paginationData['people'],
             'pagination' => $paginationData['pagination']
         ]);

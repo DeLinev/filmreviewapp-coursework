@@ -18,18 +18,23 @@ class AdminController extends Controller
         return $this->view();
     }
 
-    public function filmListAction(string $title = null): array
-    {
-        if (empty($title))
-            $films = Film::GetAll();
-        else
-            $films = Film::FilterFilms(title: $title);
+    public function filmListAction(
+        string $title = null,
+        int $page = 1,
+        int $perPage = 10
+    ): array {
 
-        $get = array_filter($this->get->getAll(), fn($key) => $key !== 'route', ARRAY_FILTER_USE_KEY);
+        if (empty($title)) {
+            $title = null;
+        }
+
+        $page = max(1, $page);
+        $perPage = max(1, min(100, $perPage));
+        $paginationData = Film::GetPaginatedFilms(title: $title, page: $page, perPage: $perPage);
 
         return $this->view(params: [
-            'films' => $films,
-            'get' => $get
+            'films' => $paginationData['films'],
+            'pagination' => $paginationData['pagination']
         ]);
     }
 
@@ -211,14 +216,29 @@ class AdminController extends Controller
         return ['error' => 'Method must be POST'];
     }
 
-    public function personListAction(string $name = null): array
-    {
-        if (empty($name))
-            $people = Person::GetAll();
-        else
-            $people = Person::FilterCast($name);
+//    public function personListAction(string $name = null): array
+//    {
+//        if (empty($name))
+//            $people = Person::GetAll();
+//        else
+//            $people = Person::FilterCast($name);
+//
+//        return $this->view(params: ['people' => $people]);
+//    }
 
-        return $this->view(params: ['people' => $people]);
+    public function personListAction(
+        string $name = null,
+        int $page = 1,
+        int $perPage = 10
+    ): array {
+        $page = max(1, $page);
+        $perPage = max(1, min(100, $perPage));
+        $paginationData = Person::GetPaginatedCast($name, $page, $perPage);
+
+        return $this->view(params: [
+            'people' => $paginationData['people'],
+            'pagination' => $paginationData['pagination']
+        ]);
     }
 
     public function personAddAction(): array

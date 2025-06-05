@@ -1,5 +1,6 @@
 <?php
 /** @var $people */
+/** @var array $pagination */
 $this->Title = "Cast and Crew"
 ?>
 
@@ -46,4 +47,21 @@ $this->Title = "Cast and Crew"
             </tr>
         <?php endforeach; ?>
     </table>
+    <?php include_once "components\pagination.php"?>
 </div>
+
+
+
+<?php
+function build_url($name, $value, $options, $resetPage = false): string
+{
+    $base_url = "/admin/personList";
+    $options[$name] = $value;
+
+    if ($resetPage && $name !== 'page') {
+        $options['page'] = 1;
+    }
+
+    return $base_url . "?" . http_build_query($options);
+}
+?>

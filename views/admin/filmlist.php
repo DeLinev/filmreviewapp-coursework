@@ -1,7 +1,10 @@
 <?php
 /** @var $films */
-/** @var $get */
+/** @var array $pagination */
 $this->Title = "Film List";
+
+$params = array_filter($this->controller->get->getAll(),
+    fn($key) => $key !== 'route', ARRAY_FILTER_USE_KEY);
 ?>
 
 <link rel="stylesheet" href="..\..\css\admin.css">
@@ -13,7 +16,7 @@ $this->Title = "Film List";
 </div>
 <div class="pb-10">
     <form method="get" class="justify-start">
-        <input type="text" name="title" value="<?= key_exists('title', $get) ? $get['title'] : "" ?>"/>
+        <input type="text" name="title" value="<?= $this->controller->get->title ?? "" ?>" />
         <button class="submit">Search</button>
         <a href="/admin/filmList" class="cancel-filter-btn" title="Clear Filter"><i class="fa-solid fa-circle-xmark"></i></a>
     </form>
@@ -53,4 +56,19 @@ $this->Title = "Film List";
     </tr>
     <?php endforeach; ?>
 </table>
+    <?php include_once "components\pagination.php"?>
 </div>
+
+<?php
+function build_url($name, $value, $options, $resetPage = false): string
+{
+    $base_url = "/admin/filmlist";
+    $options[$name] = $value;
+
+    if ($resetPage && $name !== 'page') {
+        $options['page'] = 1;
+    }
+
+    return $base_url . "?" . http_build_query($options);
+}
+?>
