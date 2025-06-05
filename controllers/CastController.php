@@ -11,20 +11,6 @@ use models\User;
 
 #[Authorize('User')]
 class CastController extends Controller {
-//    public function indexAction(string $name = null): array
-//    {
-//        if (!User::IsUserLoggedIn())
-//            $this->redirect('/');
-//
-//        $get = array_filter($this->get->getAll(), fn($key) => $key !== 'route', ARRAY_FILTER_USE_KEY);
-//        $people = Person::FilterCast($name);
-//
-//        return $this->view(params: [
-//            'get' => $get,
-//            'people' => $people,
-//        ]);
-//    }
-
     public function indexAction(string $name = null, int $page = 1, int $perPage = 5): array
     {
         $page = max(1, $page);
