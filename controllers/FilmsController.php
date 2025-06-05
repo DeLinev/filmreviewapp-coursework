@@ -10,24 +10,31 @@ use models\Review;
 use models\User;
 
 class FilmsController extends Controller {
-    public function indexAction(int $year = null, string $genre = null, string $title = null, string $sortBy = null): array {
+    public function indexAction(
+        int $year = null,
+        string $genre = null,
+        string $title = null,
+        string $sortBy = null,
+        int $page = 1,
+        int $perPage = 5
+    ): array {
+
         if (empty($title)) {
             $title = null;
         }
 
-        if (!$year && !$genre && !$title && !$sortBy) {
-            $films = Film::GetAll();
-        } else {
-            $films = Film::FilterFilms($year, $genre, $title, $sortBy);
-        }
+        $page = max(1, $page);
+        $perPage = max(1, min(100, $perPage));
+        $paginationData = Film::GetPaginatedFilms($year, $genre, $title, $sortBy, $page, $perPage);
 
         $genres = Genre::GetAll();
         $get = array_filter($this->get->getAll(), fn($key) => $key !== 'route', ARRAY_FILTER_USE_KEY);
 
         return $this->view(params: [
-            'films' => $films,
+            'films' => $paginationData['films'],
             'genres' => $genres,
-            'get' => $get
+            'get' => $get,
+            'pagination' => $paginationData['pagination']
         ]);
     }
 

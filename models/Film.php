@@ -39,6 +39,77 @@ class Film extends Model {
         }
     }
 
+    public static function FilterFilmsWithPagination(
+        int $year = null,
+        string $genre = null,
+        string $title = null,
+        string $sortBy = null,
+        int $limit = 20,
+        int $offset = 0
+    ) : array {
+        if (empty($sortBy)) {
+            return Core::getInstance()->DbContext->call("FilterFilmsWithPagination", [
+                'year' => $year,
+                'genre' => $genre,
+                'title' => $title,
+                'limit' => $limit,
+                'offset' => $offset
+            ]);
+        } else {
+            $procedure = "FilterFilmsAndSortBy" . $sortBy . "WithPagination";
+            return Core::getInstance()->DbContext->call($procedure, [
+                'year' => $year,
+                'genre' => $genre,
+                'title' => $title,
+                'limit' => $limit,
+                'offset' => $offset
+            ]);
+        }
+    }
+
+    public static function CountFilteredFilms(
+        int $year = null,
+        string $genre = null,
+        string $title = null
+    ) : int {
+        $result = Core::getInstance()->DbContext->call("CountFilteredFilms", [
+            'year' => $year,
+            'genre' => $genre,
+            'title' => $title
+        ]);
+
+        return $result[0]['total_count'] ?? 0;
+    }
+
+    public static function GetPaginatedFilms(
+        int $year = null,
+        string $genre = null,
+        string $title = null,
+        string $sortBy = null,
+        int $page = 1,
+        int $perPage = 20
+    ) : array {
+        $offset = ($page - 1) * $perPage;
+
+        $films = self::FilterFilmsWithPagination($year, $genre, $title, $sortBy, $perPage, $offset);
+        $totalCount = self::CountFilteredFilms($year, $genre, $title);
+        $totalPages = ceil($totalCount / $perPage);
+
+        return [
+            'films' => $films,
+            'pagination' => [
+                'current_page' => $page,
+                'per_page' => $perPage,
+                'total_count' => $totalCount,
+                'total_pages' => $totalPages,
+                'has_prev' => $page > 1,
+                'has_next' => $page < $totalPages,
+                'prev_page' => $page > 1 ? $page - 1 : null,
+                'next_page' => $page < $totalPages ? $page + 1 : null
+            ]
+        ];
+    }
+
     public static function GetFilmCrew(int $id): array
     {
         return Core::getInstance()->DbContext->call("GetFilmCrew", [
