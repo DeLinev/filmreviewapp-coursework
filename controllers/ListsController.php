@@ -13,8 +13,6 @@ class ListsController extends Controller
     public function watchlistAction(int $year = null, string $genre = null, string $title = null): array
     {
         $user_id = User::GetCurrentUserId();
-        if (!$user_id)
-            $this->redirect('/');
 
         if (empty($title)) {
             $title = null;

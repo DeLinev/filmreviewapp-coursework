@@ -1,11 +1,12 @@
 <?php
 /** @var array $films */
 /** @var array $genres */
-/** @var array $get */
 /** @var array $pagination */
-$sortOptions = ['Rating', 'TotalRatings', 'ReleaseDesc', 'ReleaseAsc'];
-
 $this->Title = "Films";
+
+$params = array_filter($this->controller->get->getAll(),
+    fn($key) => $key !== 'route', ARRAY_FILTER_USE_KEY);
+$sortOptions = ['Rating', 'TotalRatings', 'ReleaseDesc', 'ReleaseAsc'];
 $films_dir = "/images/film_posters/";
 $base_year = 1900;
 ?>
@@ -14,29 +15,29 @@ $base_year = 1900;
     <h1 class="h1">Films</h1>
     <div class="sort-options">
         <form method="get">
-            <?php if (key_exists('year', $get)): ?>
-                <input type="number" name="year" value="<?= $get['year'] ?>" hidden="hidden"/>
+            <?php if (!is_null($this->controller->get->year)): ?>
+                <input type="number" name="year" value="<?= $this->controller->get->year ?>" hidden="hidden"/>
             <?php endif; ?>
 
-            <?php if (key_exists('genre', $get)): ?>
-                <input type="text" name="genre" value="<?= $get['genre'] ?>" hidden="hidden"/>
+            <?php if (!is_null($this->controller->get->genre)): ?>
+                <input type="text" name="genre" value="<?= $this->controller->get->genre ?>" hidden="hidden"/>
             <?php endif; ?>
 
-            <?php if (key_exists('sortBy', $get)): ?>
-                <input type="text" name="sortBy" value="<?= $get['sortBy'] ?>" hidden="hidden"/>
+            <?php if (!is_null($this->controller->get->sortBy)): ?>
+                <input type="text" name="sortBy" value="<?= $this->controller->get->sortBy ?>" hidden="hidden"/>
             <?php endif; ?>
 
-            <input type="text" name="title" value="<?= key_exists('title', $get) ? $get['title'] : "" ?>" />
+            <input type="text" name="title" value="<?= $this->controller->get->title ?? "" ?>" />
             <button class="submit">Search</button>
         </form>
 
         <div class="row">
             <div class="dropdown">
-                <button class="dropbtn"><?= key_exists('year', $get) ? $get['year'] . "s" : "Year" ?> <i class='fa-solid fa-caret-down'></i></button>
+                <button class="dropbtn"><?= !is_null($this->controller->get->year) ? $this->controller->get->year . "s" : "Year" ?> <i class='fa-solid fa-caret-down'></i></button>
                 <div class="dropdown-content">
                     <?php
                     for ($i = 2020; $i >= $base_year; $i -= 10) {
-                        $url = build_url("year", $i, $get, true);
+                        $url = build_url("year", $i, $params, true);
                         echo "<a href=\"$url\">$i"."s</a>";
                     }
                     ?>
@@ -44,11 +45,11 @@ $base_year = 1900;
             </div>
 
             <div class="dropdown">
-                <button class="dropbtn"><?= key_exists('genre', $get) ? $get["genre"] : "Genre" ?> <i class='fa-solid fa-caret-down'></i></button>
+                <button class="dropbtn"><?= $this->controller->get->genre ?? "Genre" ?> <i class='fa-solid fa-caret-down'></i></button>
                 <div class="dropdown-content">
                     <?php
                     foreach ($genres as $genre) {
-                        $url = build_url("genre", $genre['GenreName'], $get, true);
+                        $url = build_url("genre", $genre['GenreName'], $params, true);
                         echo "<a href=\"$url\">" . $genre['GenreName'] . "</a>";
                     }
                     ?>
@@ -56,11 +57,11 @@ $base_year = 1900;
             </div>
 
             <div class="dropdown">
-                <button class="dropbtn"><?= key_exists('sortBy', $get) ? $get["sortBy"] : "Sort By" ?> <i class='fa-solid fa-caret-down'></i></button>
+                <button class="dropbtn"><?= $this->controller->get->sortBy ?? "Sort By" ?> <i class='fa-solid fa-caret-down'></i></button>
                 <div class="dropdown-content">
                     <?php
                     foreach ($sortOptions as $sortOption) {
-                        $url = build_url("sortBy", $sortOption, $get, true);
+                        $url = build_url("sortBy", $sortOption, $params, true);
                         echo "<a href=\"$url\">" . $sortOption . "</a>";
                     }
                     ?>

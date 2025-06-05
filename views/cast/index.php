@@ -1,11 +1,11 @@
 <?php
 /** @var $people */
-/** @var $get */
 /** @var array $pagination */
 $this->Title = "Cast";
 
+$params = array_filter($this->controller->get->getAll(),
+    fn($key) => $key !== 'route', ARRAY_FILTER_USE_KEY);
 $person_dir = "/images/person_posters/";
-
 ?>
 
 <link rel="stylesheet" href="..\..\css\films.css" />
@@ -14,7 +14,7 @@ $person_dir = "/images/person_posters/";
 <div class="container">
     <h1 class="h1">Cast and Crew</h1>
     <form class="search-from">
-        <input type="text" name="name" value="<?= key_exists('name', $get) ? $get['name'] : "" ?>" />
+        <input type="text" name="name" value="<?= $this->controller->get->name ?? "" ?>" />
         <button class="submit">Search</button>
         <a href="/cast" class="cancel-filter-btn" title="Clear Filter"><i class="fa-solid fa-circle-xmark"></i></a>
     </form>

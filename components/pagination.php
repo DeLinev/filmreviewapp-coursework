@@ -1,5 +1,6 @@
 <?php
-/** @var array $get */
+$get = array_filter($this->controller->get->getAll(),
+    fn($key) => $key !== 'route', ARRAY_FILTER_USE_KEY);
 ?>
 
 <?php if (isset($pagination) && $pagination['total_pages'] > 1): ?>

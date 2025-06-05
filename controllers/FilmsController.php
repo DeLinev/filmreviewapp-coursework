@@ -26,14 +26,11 @@ class FilmsController extends Controller {
         $page = max(1, $page);
         $perPage = max(1, min(100, $perPage));
         $paginationData = Film::GetPaginatedFilms($year, $genre, $title, $sortBy, $page, $perPage);
-
         $genres = Genre::GetAll();
-        $get = array_filter($this->get->getAll(), fn($key) => $key !== 'route', ARRAY_FILTER_USE_KEY);
 
         return $this->view(params: [
             'films' => $paginationData['films'],
             'genres' => $genres,
-            'get' => $get,
             'pagination' => $paginationData['pagination']
         ]);
     }
