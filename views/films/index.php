@@ -2,6 +2,7 @@
 /** @var array $films */
 /** @var array $genres */
 /** @var array $get */
+/** @var array $pagination */
 $sortOptions = ['Rating', 'TotalRatings', 'ReleaseDesc', 'ReleaseAsc'];
 
 $this->Title = "Films";
@@ -23,10 +24,6 @@ $base_year = 1900;
 
             <?php if (key_exists('sortBy', $get)): ?>
                 <input type="text" name="sortBy" value="<?= $get['sortBy'] ?>" hidden="hidden"/>
-            <?php endif; ?>
-
-            <?php if (key_exists('page', $get)): ?>
-                <input type="number" name="page" value="<?= $get['page'] ?>" hidden="hidden"/>
             <?php endif; ?>
 
             <input type="text" name="title" value="<?= key_exists('title', $get) ? $get['title'] : "" ?>" />
@@ -149,7 +146,6 @@ $base_year = 1900;
         </div>
     <?php endif; ?>
 </div>
-
 
 <?php
     function build_url($name, $value, $options, $resetPage = false): string

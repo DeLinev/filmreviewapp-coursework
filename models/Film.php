@@ -44,7 +44,7 @@ class Film extends Model {
         string $genre = null,
         string $title = null,
         string $sortBy = null,
-        int $limit = 20,
+        int $limit = 5,
         int $offset = 0
     ) : array {
         if (empty($sortBy)) {
@@ -87,10 +87,9 @@ class Film extends Model {
         string $title = null,
         string $sortBy = null,
         int $page = 1,
-        int $perPage = 20
+        int $perPage = 5
     ) : array {
         $offset = ($page - 1) * $perPage;
-
         $films = self::FilterFilmsWithPagination($year, $genre, $title, $sortBy, $perPage, $offset);
         $totalCount = self::CountFilteredFilms($year, $genre, $title);
         $totalPages = ceil($totalCount / $perPage);
