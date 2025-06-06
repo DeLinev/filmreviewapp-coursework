@@ -216,16 +216,6 @@ class AdminController extends Controller
         return ['error' => 'Method must be POST'];
     }
 
-//    public function personListAction(string $name = null): array
-//    {
-//        if (empty($name))
-//            $people = Person::GetAll();
-//        else
-//            $people = Person::FilterCast($name);
-//
-//        return $this->view(params: ['people' => $people]);
-//    }
-
     public function personListAction(
         string $name = null,
         int $page = 1,

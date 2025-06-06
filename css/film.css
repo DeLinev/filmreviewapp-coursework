@@ -45,7 +45,6 @@
     gap: 5px;
 }
 
-
 .white {
     color: white;
 }
@@ -196,6 +195,7 @@
 .review-content {
     display: flex;
     flex-direction: column;
+    width: 100%;
     gap: 10px;
 }
 
@@ -221,6 +221,7 @@
     display: flex;
     align-items: center;
     gap: 5px;
+    align-self: flex-start;
 }
 
 .likes.active {
@@ -312,14 +313,17 @@
     font-size: 20px;
 }
 
-/*.actions i {*/
-/*    font-size: 30px;*/
-/*    cursor: pointer;*/
-/*}*/
+.delete-btn {
+    transition: color 0.3s;
+}
 
-/*.actions i.fa-clock {*/
-/*    color: cornflowerblue;*/
-/*}*/
+.delete-btn:hover {
+    color: lightcoral;
+}
+
+.justify-space-between {
+    justify-content: space-between;
+}
 
 @media (max-width: 900px) {
     .film-info {

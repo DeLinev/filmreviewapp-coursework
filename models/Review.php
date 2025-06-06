@@ -27,6 +27,10 @@ class Review extends Model {
             return false;
         }
 
+        $review = Review::findById($reviewId);
+        if (!$review)
+            return false;
+
         Core::getInstance()->DbContext->insert('reviewlikes', [
             'ReviewID' => $reviewId,
             'UserID' => $currentUserId
@@ -40,6 +44,10 @@ class Review extends Model {
         if (!$currentUserId) {
             return false;
         }
+
+        $review = Review::findById($reviewId);
+        if (!$review)
+            return false;
 
         Core::getInstance()->DbContext->delete('reviewlikes', [
             'ReviewID' => $reviewId,

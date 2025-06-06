@@ -52,10 +52,6 @@ class FilmsController extends Controller {
         ]);
     }
 
-    public function addAction(): array {
-        return $this->view('views/films/index.php');
-    }
-
     public function addToWatchlistAction(int $filmId): array
     {
         $currentUserId = User::GetCurrentUserId();
@@ -213,5 +209,23 @@ class FilmsController extends Controller {
                 'description' => $response
             ];
         }
+    }
+
+    public function deleteReviewAction(int $reviewId): array
+    {
+        $review = Review::findById($reviewId);
+        if (!$review) {
+            http_response_code(404);
+            return ['error' => 'Review not found'];
+        }
+
+        if ($review['UserID'] !== User::GetCurrentUserId()) {
+            http_response_code(403);
+            return ['error' => 'You do not have permission to delete this review'];
+        }
+
+        Review::deleteById($reviewId);
+        $updatedRating = Film::GetRating($review['FilmID']);
+        return ['isSuccess' => true, 'updatedRating' => $updatedRating];
     }
 }

@@ -112,7 +112,7 @@ function SetCurrentUserReview(review) {
 
     let title = document.createElement('h3');
     title.innerText = 'YOUR REVIEW';
-    let reviewElement = CreateReviewElement(review);
+    let reviewElement = CreateReviewElement(review, true);
 
     reviewContainer.replaceChildren(title, reviewElement);
 
@@ -135,7 +135,7 @@ function UpdateReviewForm(rating, ReivewContent, submitBtnContent) {
     SetActiveStars(chosenRating);
 }
 
-function CreateReviewElement(review) {
+function CreateReviewElement(review, setDeleteButton = false) {
     let reviewDiv = document.createElement('div');
     reviewDiv.classList.add('review');
 
@@ -161,6 +161,9 @@ function CreateReviewElement(review) {
     const reviewHeader = document.createElement('div');
     reviewHeader.classList.add('review-header');
 
+    const divEl = document.createElement('div');
+    divEl.classList.add('row')
+
     const username = document.createElement('a');
     username.classList.add('username', 'link');
     username.innerText = review.Username;
@@ -173,8 +176,13 @@ function CreateReviewElement(review) {
     else
         rating.style.display = 'none';
 
+    const deleteIcon = document.createElement('i');
+    deleteIcon.classList.add('fa-solid', 'fa-circle-xmark', 'delete-btn');
+    deleteIcon.addEventListener('click', () => SendDeleteReviewRequest(review.ReviewID))
+
     let div = document.createElement('div');
     let reviewTextDiv = document.createElement('div');
+    reviewTextDiv.classList.add('review-content-text');
     reviewTextDiv.innerText = review.ReviewText;
 
     let date = document.createElement('div');
@@ -185,7 +193,14 @@ function CreateReviewElement(review) {
 
     let likesDivElement = CreateLikeContainer(review);
 
-    reviewHeader.append(username, rating);
+    if (setDeleteButton) {
+        divEl.append(username, rating);
+        reviewHeader.append(divEl, deleteIcon);
+        reviewHeader.classList.add('justify-space-between')
+    }
+    else
+        reviewHeader.append(username, rating)
+
     date.append(dateIcon, ' ' + review.ReviewDate);
     div.append(reviewTextDiv, date);
     reviewContent.append(reviewHeader, div, likesDivElement);
@@ -247,6 +262,33 @@ function SendUnlikeRequest(reviewId) {
     })
         .then(response => response.json())
         .then(data => console.log(data));
+}
+
+function SendDeleteReviewRequest(reviewId) {
+    fetch(`http://coursework/films/deleteReview?reviewId=${reviewId}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+        .then(response => response.json())
+        .then(data => HandleDeleteReview(data));
+}
+
+function HandleDeleteReview(data) {
+    console.log(data);
+
+    if (data.isSuccess) {
+        userReview = null;
+        chosenRating = 0
+        const userReviewDiv = document.querySelector('#user-review');
+        userReviewDiv.innerHTML = '';
+        UpdateReviewStatus("Write your review...", false);
+        UpdateReviewForm(0, '', "Write a Review");
+        UpdateRating(data.updatedRating);
+    }
+    else {
+        console.log("error occurred while trying to delete review");
+    }
 }
 
 // review modal
@@ -358,7 +400,7 @@ function UpdateReviewRequest(reviewId, rating, reviewText) {
         })
     })
         .then(response => response.json())
-        .then(data => HandleReviewData(data, rating, reviewText))
+        .then(data => HandleUpdateReview(data, rating, reviewText))
         .catch(error => console.error('Fetch error:', error));
 }
 
@@ -386,6 +428,28 @@ function HandleReviewData(data, rating, reviewText) {
         }
 
         AddNewReview(review);
+        UpdateRating(data.updatedRating);
+    }
+}
+
+function HandleUpdateReview(data, rating, reviewText) {
+    console.log(data);
+    let errorContainer = document.querySelector('.review-error');
+    if ('error' in data) {
+        errorContainer.innerText = data.error;
+    }
+    else {
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+        errorContainer.innerText = '';
+
+        userReview.Rating = rating;
+        userReview.ReviewText = reviewText;
+        let reviewTextDiv = document.querySelector('#user-review .review-content .review-content-text');
+        reviewTextDiv.innerText = reviewText;
+        let ratingDiv = document.querySelector('#user-review .review-content .rating');
+        ratingDiv.innerText = rating;
+
         UpdateRating(data.updatedRating);
     }
 }
