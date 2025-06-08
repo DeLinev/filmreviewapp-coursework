@@ -98,6 +98,7 @@ class AdminController extends Controller
         }
 
         if ($this->isPost) {
+            Film::DeletePoster($id);
             Film::deleteById($id);
             $this->redirect('/admin/filmList');
         }
@@ -299,6 +300,7 @@ class AdminController extends Controller
             Core::getInstance()->error(404);
 
         if ($this->isPost) {
+            Person::DeletePersonProfilePicture($id);
             Person::deleteById($id);
             $this->redirect('/admin/personList');
         }
