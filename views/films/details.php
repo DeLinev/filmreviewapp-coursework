@@ -137,4 +137,4 @@ foreach ($crew as $crew_mem) {
     </div>
 </div>
 
-<script defer src="../../js/films/details.js"></script>
+<script type="module" src="../../js/films/details.js"></script>

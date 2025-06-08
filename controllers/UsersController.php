@@ -165,6 +165,11 @@ class UsersController extends Controller {
         return ['userReviews' => $userReviews];
     }
 
+    public static function currentUserRolesAction(): array
+    {
+        return ['roles' => User::GetCurrentUserRoles()];
+    }
+
     private static function ValidateUsername($username): ?string
     {
         $name_len = strlen($username);
@@ -178,6 +183,7 @@ class UsersController extends Controller {
 
         return null;
     }
+
 
     private static function ValidatePassword($password): ?string
     {

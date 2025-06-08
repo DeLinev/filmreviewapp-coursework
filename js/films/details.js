@@ -14,7 +14,7 @@ let userReview;
  */
 let isInUsersWatchlist = false;
 
-LoadReviews();
+await LoadReviews();
 LoadCurrentUserReview();
 CheckUserWatchlist();
 
@@ -33,18 +33,27 @@ for (let i = 0; i < titles.length; i++) {
 
 }
 
-
-
-function LoadReviews() {
+async function LoadReviews() {
     const filmId = GetFilmId();
+    try {
+        const reviewsResponse = await fetch(`http://coursework/films/getReviews?filmId=${filmId}`, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+        const reviewsData = await reviewsResponse.json();
 
-    fetch(`http://coursework/films/getReviews?filmId=${filmId}`, {
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest'
-        }
-    })
-        .then(response => response.json())
-        .then(data => SetReviews(data));
+        const rolesResponse = await fetch(`http://coursework/users/currentUserRoles`, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+        const rolesData = await rolesResponse.json();
+
+        SetReviews(reviewsData, rolesData.roles.includes('Admin'))
+    } catch (error) {
+        console.error('Error fetching reviews:', error);
+    }
 }
 
 function LoadCurrentUserReview() {
@@ -68,7 +77,18 @@ function CheckUserWatchlist() {
     })
         .then(response => response.json())
         .then(data => RenderWatchlistComponent(data.isInWatchlist))
-        .catch(error => console.error("Fetch error: ", error))
+        .catch(error => console.error("Fetch error: ", error));
+}
+
+function FetchUserRoles() {
+    fetch(`http://coursework/users/currentUserRoles`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+        .then(response => response.json())
+        .then(data => console.log(data))
+        .catch(error => console.error("Fetch error: ", error));
 }
 
 function RenderWatchlistComponent(isInWatchList) {
@@ -94,11 +114,12 @@ function GetFilmId() {
     return urlParams.get('id');
 }
 
-function SetReviews(reviews) {
-    console.log(reviews)
+function SetReviews(reviews, canDelete) {
+    console.log(reviews);
+    console.log('canDelete: ', canDelete);
     let reviewsContainer = document.querySelector('.reviews');
     for (let review of reviews) {
-        let reviewElement = CreateReviewElement(review);
+        let reviewElement = CreateReviewElement(review, canDelete);
         reviewsContainer.appendChild(reviewElement);
     }
 }
@@ -112,7 +133,8 @@ function SetCurrentUserReview(review) {
 
     let title = document.createElement('h3');
     title.innerText = 'YOUR REVIEW';
-    let reviewElement = CreateReviewElement(review, true);
+    title.id = "user-review-title";
+    let reviewElement = CreateReviewElement(review, true, true);
 
     reviewContainer.replaceChildren(title, reviewElement);
 
@@ -135,9 +157,11 @@ function UpdateReviewForm(rating, ReivewContent, submitBtnContent) {
     SetActiveStars(chosenRating);
 }
 
-function CreateReviewElement(review, setDeleteButton = false) {
+function CreateReviewElement(review, setDeleteButton = false, isUsersReview = false) {
     let reviewDiv = document.createElement('div');
     reviewDiv.classList.add('review');
+    reviewDiv.dataset.reviewId = review.ReviewID;
+    reviewDiv.dataset.isUsersReview = isUsersReview.toString();
 
     const usersDir = "/images/user_avatars/";
     let avatarPath, alt;
@@ -271,20 +295,25 @@ function SendDeleteReviewRequest(reviewId) {
         }
     })
         .then(response => response.json())
-        .then(data => HandleDeleteReview(data));
+        .then(data => HandleDeleteReview(data, reviewId));
 }
 
-function HandleDeleteReview(data) {
+function HandleDeleteReview(data, reviewId) {
     console.log(data);
 
     if (data.isSuccess) {
         userReview = null;
         chosenRating = 0
-        const userReviewDiv = document.querySelector('#user-review');
-        userReviewDiv.innerHTML = '';
-        UpdateReviewStatus("Write your review...", false);
-        UpdateReviewForm(0, '', "Write a Review");
+        const userReviewDiv = document.querySelector(`div[data-review-id="${reviewId}"]`);
+        console.log(userReviewDiv);
+        console.log(userReviewDiv.dataset.isUsersReview);
+        if (userReviewDiv.dataset.isUsersReview === 'true') {
+            UpdateReviewStatus("Write your review...", false);
+            UpdateReviewForm(0, '', "Write a Review");
+            document.querySelector('#user-review-title')?.remove();
+        }
         UpdateRating(data.updatedRating);
+        userReviewDiv.remove();
     }
     else {
         console.log("error occurred while trying to delete review");

@@ -219,7 +219,9 @@ class FilmsController extends Controller {
             return ['error' => 'Review not found'];
         }
 
-        if ($review['UserID'] !== User::GetCurrentUserId()) {
+        $roles = User::GetCurrentUserRoles();
+
+        if ($review['UserID'] !== User::GetCurrentUserId() && !in_array('Admin', $roles)) {
             http_response_code(403);
             return ['error' => 'You do not have permission to delete this review'];
         }
