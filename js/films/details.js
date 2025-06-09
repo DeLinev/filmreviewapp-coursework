@@ -308,7 +308,7 @@ function HandleDeleteReview(data, reviewId) {
         console.log(userReviewDiv);
         console.log(userReviewDiv.dataset.isUsersReview);
         if (userReviewDiv.dataset.isUsersReview === 'true') {
-            UpdateReviewStatus("Write your review...", false);
+            UpdateReviewStatus("Write a review...", false);
             UpdateReviewForm(0, '', "Write a Review");
             document.querySelector('#user-review-title')?.remove();
         }

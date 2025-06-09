@@ -1,4 +1,5 @@
 <?php
+$this->Title = "Members";
 ?>
 
 <link rel="stylesheet" href="..\..\css\forms.css" />
