@@ -8,7 +8,7 @@ function FetchUsers(username = null) {
         params.append('username', username)
     }
 
-    fetch(`http://coursework/users/getUsers?${params.toString()}`, {
+    fetch(`/users/getUsers?${params.toString()}`, {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }

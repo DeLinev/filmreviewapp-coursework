@@ -8,7 +8,7 @@ form.addEventListener('submit', (e) => {
     const personId = GetPersonId();
     const formData = new FormData(form);
 
-    fetch(`http://coursework/admin/personUpdateAsync?personId=${personId}`, {
+    fetch(`/admin/personUpdateAsync?personId=${personId}`, {
         method: 'POST',
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
@@ -61,7 +61,7 @@ deletePosterButton.addEventListener('click', (e) => {
 function RequestPosterDeletion() {
     console.log('deleting poster...');
     let personId = GetPersonId();
-    fetch(`http://coursework/admin/deletePersonPoster?personId=${personId}`, {
+    fetch(`/admin/deletePersonPoster?personId=${personId}`, {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }

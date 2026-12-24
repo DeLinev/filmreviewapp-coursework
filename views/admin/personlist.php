@@ -47,7 +47,7 @@ $this->Title = "Cast and Crew"
             </tr>
         <?php endforeach; ?>
     </table>
-    <?php include_once "components\pagination.php"?>
+    <?php include_once "components/pagination.php"?>
 </div>
 
 

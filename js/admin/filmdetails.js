@@ -10,7 +10,7 @@ addGenreButton.addEventListener('click', (e) => {
     let genreName = genreSelect.options[genreSelect.selectedIndex].textContent;
     let filmId = parseInt(GetFilmId());
 
-    fetch(`http://coursework/admin/addGenreToFilm`, {
+    fetch(`/admin/addGenreToFilm`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -49,7 +49,7 @@ function GenreDeleteBtnClickHandler() {
     let genreId = parseInt(this.dataset.id);
     let filmId = parseInt(GetFilmId());
 
-    fetch(`http://coursework/admin/removeGenreFromFilm`, {
+    fetch(`/admin/removeGenreFromFilm`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -125,7 +125,7 @@ addCrewmemButton.addEventListener('click', () => {
         crewmemErrorSpan.classList.add('flash-success');
     }
 
-    fetch('http://coursework/admin/addCrewmemToFilm', {
+    fetch('/admin/addCrewmemToFilm', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -183,7 +183,7 @@ function CrewmemDeleteBtnClickHandler() {
     let personId = parseInt(this.dataset.personId);
     let roleId = parseInt(this.dataset.roleId);
 
-    fetch(`http://coursework/admin/removeCrewmemFromFilm`, {
+    fetch(`/admin/removeCrewmemFromFilm`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',

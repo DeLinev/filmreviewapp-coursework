@@ -7,7 +7,7 @@ form.addEventListener('submit', (e) => {
     e.preventDefault();
     const formData = new FormData(form);
 
-    fetch('http://coursework/admin/genreAddAsync', {
+    fetch('/admin/genreAddAsync', {
         method: 'POST',
         headers: {
             'X-Requested-With': 'XMLHttpRequest'

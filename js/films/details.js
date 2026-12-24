@@ -36,14 +36,14 @@ for (let i = 0; i < titles.length; i++) {
 async function LoadReviews() {
     const filmId = GetFilmId();
     try {
-        const reviewsResponse = await fetch(`http://coursework/films/getReviews?filmId=${filmId}`, {
+        const reviewsResponse = await fetch(`/films/getReviews?filmId=${filmId}`, {
             headers: {
                 'X-Requested-With': 'XMLHttpRequest'
             }
         });
         const reviewsData = await reviewsResponse.json();
 
-        const rolesResponse = await fetch(`http://coursework/users/currentUserRoles`, {
+        const rolesResponse = await fetch(`/users/currentUserRoles`, {
             headers: {
                 'X-Requested-With': 'XMLHttpRequest'
             }
@@ -59,7 +59,7 @@ async function LoadReviews() {
 function LoadCurrentUserReview() {
     const filmId = GetFilmId();
 
-    fetch(`http://coursework/films/getCurrentUserReview?filmId=${filmId}`, {
+    fetch(`/films/getCurrentUserReview?filmId=${filmId}`, {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }
@@ -70,7 +70,7 @@ function LoadCurrentUserReview() {
 
 function CheckUserWatchlist() {
     let filmId = GetFilmId();
-    fetch(`http://coursework/films/isInWatchlist?filmId=${filmId}`, {
+    fetch(`/films/isInWatchlist?filmId=${filmId}`, {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }
@@ -81,7 +81,7 @@ function CheckUserWatchlist() {
 }
 
 function FetchUserRoles() {
-    fetch(`http://coursework/users/currentUserRoles`, {
+    fetch(`/users/currentUserRoles`, {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }
@@ -269,7 +269,7 @@ function CreateLikeContainer(review) {
 }
 
 function SendLikeRequest(reviewId) {
-    fetch(`http://coursework/films/likeReview?reviewId=${reviewId}`, {
+    fetch(`/films/likeReview?reviewId=${reviewId}`, {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }
@@ -279,7 +279,7 @@ function SendLikeRequest(reviewId) {
 }
 
 function SendUnlikeRequest(reviewId) {
-    fetch(`http://coursework/films/unlikeReview?reviewId=${reviewId}`, {
+    fetch(`/films/unlikeReview?reviewId=${reviewId}`, {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }
@@ -289,7 +289,7 @@ function SendUnlikeRequest(reviewId) {
 }
 
 function SendDeleteReviewRequest(reviewId) {
-    fetch(`http://coursework/films/deleteReview?reviewId=${reviewId}`, {
+    fetch(`/films/deleteReview?reviewId=${reviewId}`, {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }
@@ -394,7 +394,7 @@ function CreateReviewRequest(rating, reviewText) {
     const urlParams = new URLSearchParams(queryString);
     const filmId = urlParams.get('id');
 
-    fetch('http://coursework/films/addReview', {
+    fetch('/films/addReview', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -415,7 +415,7 @@ function UpdateReviewRequest(reviewId, rating, reviewText) {
     console.log(`update review ${reviewId} with rating ${rating} and review text ${reviewText}`);
     let filmId = GetFilmId();
 
-    fetch('http://coursework/films/updateReview', {
+    fetch('/films/updateReview', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -519,7 +519,7 @@ watchlistButton.addEventListener('click', () => {
 
     console.log(endpoint);
     let filmId = GetFilmId();
-    fetch(`http://coursework/films/${endpoint}?filmId=${filmId}`, {
+    fetch(`/films/${endpoint}?filmId=${filmId}`, {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }

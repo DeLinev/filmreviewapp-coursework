@@ -6,7 +6,7 @@ form.addEventListener('submit', (e) => {
     e.preventDefault();
     const formData = new FormData(form);
 
-    fetch('http://coursework/admin/filmAddAsync', {
+    fetch('/admin/filmAddAsync', {
         method: 'POST',
         headers: {
             'X-Requested-With': 'XMLHttpRequest'

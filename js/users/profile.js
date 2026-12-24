@@ -53,7 +53,7 @@ deleteAvatarBtn.addEventListener('click', (e) => {
 function RequestAvatarDeletion() {
     console.log('Making request to delete avatar')
     let userId = GetUserId();
-    fetch(`http://coursework/users/deleteAvatar?userId=${userId}`, {
+    fetch(`/users/deleteAvatar?userId=${userId}`, {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }

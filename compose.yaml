@@ -1,0 +1,43 @@
+services:
+  web:
+    build: ./docker
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:80"
+    volumes:
+      - .:/var/www/html:ro
+      - ./images:/var/www/html/images
+    environment:
+      DB_HOST: db
+      DB_NAME: filmreviewapp
+      DB_USER: filmreview
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env as described in README.md}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    # Match the Windows export's mixed-case table references and string comparisons.
+    command: --lower-case-table-names=1 --collation-server=utf8mb4_general_ci
+    environment:
+      MYSQL_DATABASE: filmreviewapp
+      MYSQL_USER: filmreview
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env as described in README.md}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - type: bind
+        source: ./filmreviewapp (1).sql
+        target: /docker-entrypoint-initdb.d/01-filmreviewapp.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ['CMD-SHELL', 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -e "SELECT 1 FROM userwatchlist LIMIT 1"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  mysql_data:

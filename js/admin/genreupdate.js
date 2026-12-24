@@ -7,7 +7,7 @@ form.addEventListener('submit', (e) => {
     const genreId = GetGenreId();
     const formData = new FormData(form);
 
-    fetch(`http://coursework/admin/genreUpdateAsync?genreId=${genreId}`, {
+    fetch(`/admin/genreUpdateAsync?genreId=${genreId}`, {
         method: 'POST',
         headers: {
             'X-Requested-With': 'XMLHttpRequest'

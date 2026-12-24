@@ -84,7 +84,7 @@ $base_year = 1900;
         <?php endif; ?>
     </div>
 
-    <?php include_once "components\pagination.php"?>
+    <?php include_once "components/pagination.php"?>
 </div>
 
 

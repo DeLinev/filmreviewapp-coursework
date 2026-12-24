@@ -1,4 +1,10 @@
-RewriteEngine on
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule (.*) index.php?route=$1 [QSA]
+Options -Indexes
+RewriteEngine On
+
+# Only the front controller and public assets may be served directly.
+RewriteRule ^index\.php$ - [END]
+RewriteRule ^(css|js|images)/.+\.(css|js|jpe?g|png|gif|webp)$ - [END,NC]
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule . - [F]
+RewriteRule ^(.*)$ index.php?route=$1 [QSA,END]

@@ -1,7 +1,7 @@
 FetchUserReviews();
 
 function FetchUserReviews() {
-    fetch(`http://coursework/users/getUserReviews?userId=${GetUserId()}`, {
+    fetch(`/users/getUserReviews?userId=${GetUserId()}`, {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }
@@ -109,7 +109,7 @@ function CreateLikeContainer(review) {
 }
 
 function SendLikeRequest(reviewId) {
-    fetch(`http://coursework/films/likeReview?reviewId=${reviewId}`, {
+    fetch(`/films/likeReview?reviewId=${reviewId}`, {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }
@@ -119,7 +119,7 @@ function SendLikeRequest(reviewId) {
 }
 
 function SendUnlikeRequest(reviewId) {
-    fetch(`http://coursework/films/unlikeReview?reviewId=${reviewId}`, {
+    fetch(`/films/unlikeReview?reviewId=${reviewId}`, {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }
