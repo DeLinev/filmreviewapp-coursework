@@ -1,11 +1,4 @@
--- phpMyAdmin SQL Dump
--- version 5.2.1
--- https://www.phpmyadmin.net/
---
--- Host: 127.0.0.1:3306
--- Generation Time: Jun 15, 2025 at 11:15 AM
--- Server version: 9.1.0
--- PHP Version: 8.3.14
+-- FilmReviews schema and public catalog. User accounts and activity start empty.
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -26,7 +19,7 @@ DELIMITER $$
 -- Procedures
 --
 DROP PROCEDURE IF EXISTS `CheckFilmInWatchList`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `CheckFilmInWatchList` (IN `in_filmId` INT, IN `in_userId` INT)   BEGIN
+CREATE PROCEDURE `CheckFilmInWatchList` (IN `in_filmId` INT, IN `in_userId` INT)   BEGIN
     DECLARE film_exists INT;
 
     SELECT COUNT(*) INTO film_exists
@@ -37,20 +30,20 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `CheckFilmInWatchList` (IN `in_filmI
 END$$
 
 DROP PROCEDURE IF EXISTS `CountFilteredCast`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `CountFilteredCast` (IN `in_name` VARCHAR(100))   BEGIN
+CREATE PROCEDURE `CountFilteredCast` (IN `in_name` VARCHAR(100))   BEGIN
 	SELECT COUNT(DISTINCT people.PersonID) as total_count
     FROM people
-    WHERE 
+    WHERE
     (in_name IS NULL OR people.FullName LIKE CONCAT('%', in_name, '%'));
 END$$
 
 DROP PROCEDURE IF EXISTS `CountFilteredFilms`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `CountFilteredFilms` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(255))   BEGIN
+CREATE PROCEDURE `CountFilteredFilms` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(255))   BEGIN
     SELECT COUNT(DISTINCT films.FilmID) as total_count
     FROM films
     LEFT JOIN filmgenres ON filmgenres.FilmID = films.FilmID
     LEFT JOIN genres ON genres.GenreID = filmgenres.GenreID
-    WHERE 
+    WHERE
         (in_year IS NULL OR (YEAR(films.ReleaseDate) >= in_year AND YEAR(films.ReleaseDate) < (in_year + 10)))
         AND
         (in_genre IS NULL OR genres.GenreName = in_genre)
@@ -59,13 +52,13 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `CountFilteredFilms` (IN `in_year` I
 END$$
 
 DROP PROCEDURE IF EXISTS `CountFilteredUserWatchlist`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `CountFilteredUserWatchlist` (IN `in_user_id` INT, IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(100))   BEGIN
+CREATE PROCEDURE `CountFilteredUserWatchlist` (IN `in_user_id` INT, IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(100))   BEGIN
 	SELECT COUNT(DISTINCT films.FilmID) as total_count
     FROM films
     LEFT JOIN filmgenres ON filmgenres.FilmID = films.FilmID
     LEFT JOIN genres ON genres.GenreID = filmgenres.GenreID
     LEFT JOIN userwatchlist ON userwatchlist.FilmID = films.FilmID
-    WHERE 
+    WHERE
     	userwatchlist.UserID = in_user_id
     	AND
     	(in_year IS NULL OR (YEAR(films.ReleaseDate) >= in_year AND YEAR(films.ReleaseDate) < (in_year + 10)))
@@ -76,29 +69,29 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `CountFilteredUserWatchlist` (IN `in
 END$$
 
 DROP PROCEDURE IF EXISTS `FilterCast`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterCast` (IN `in_name` VARCHAR(100))   BEGIN
+CREATE PROCEDURE `FilterCast` (IN `in_name` VARCHAR(100))   BEGIN
 	SELECT *
     FROM people
-    WHERE 
+    WHERE
     (in_name IS NULL OR people.FullName LIKE CONCAT('%', in_name, '%'));
 END$$
 
 DROP PROCEDURE IF EXISTS `FilterCastWithPagination`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterCastWithPagination` (IN `in_name` VARCHAR(100), IN `in_limit` INT, IN `in_offset` INT)   BEGIN
+CREATE PROCEDURE `FilterCastWithPagination` (IN `in_name` VARCHAR(100), IN `in_limit` INT, IN `in_offset` INT)   BEGIN
 	SELECT *
     FROM people
-    WHERE 
+    WHERE
     (in_name IS NULL OR people.FullName LIKE CONCAT('%', in_name, '%'))
     LIMIT in_limit OFFSET in_offset;
 END$$
 
 DROP PROCEDURE IF EXISTS `FilterFilms`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilms` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(100))   BEGIN
+CREATE PROCEDURE `FilterFilms` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(100))   BEGIN
     SELECT DISTINCT films.*
     FROM films
     LEFT JOIN filmgenres ON filmgenres.FilmID = films.FilmID
     LEFT JOIN genres ON genres.GenreID = filmgenres.GenreID
-    WHERE 
+    WHERE
         (in_year IS NULL OR (YEAR(films.ReleaseDate) >= in_year AND YEAR(films.ReleaseDate) < (in_year + 10)))
         AND
         (in_genre IS NULL OR genres.GenreName = in_genre)
@@ -107,12 +100,12 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilms` (IN `in_year` INT, IN 
 END$$
 
 DROP PROCEDURE IF EXISTS `FilterFilmsAndSortByRating`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilmsAndSortByRating` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(100))   BEGIN
+CREATE PROCEDURE `FilterFilmsAndSortByRating` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(100))   BEGIN
     SELECT DISTINCT films.*
     FROM films
     LEFT JOIN filmgenres ON filmgenres.FilmID = films.FilmID
     LEFT JOIN genres ON genres.GenreID = filmgenres.GenreID
-    WHERE 
+    WHERE
         (in_year IS NULL OR (YEAR(films.ReleaseDate) >= in_year AND YEAR(films.ReleaseDate) < (in_year + 10)))
         AND
         (in_genre IS NULL OR genres.GenreName = in_genre)
@@ -122,12 +115,12 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilmsAndSortByRating` (IN `in
 END$$
 
 DROP PROCEDURE IF EXISTS `FilterFilmsAndSortByRatingWithPagination`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilmsAndSortByRatingWithPagination` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(255), IN `in_limit` INT, IN `in_offset` INT)   BEGIN
+CREATE PROCEDURE `FilterFilmsAndSortByRatingWithPagination` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(255), IN `in_limit` INT, IN `in_offset` INT)   BEGIN
     SELECT DISTINCT films.*
     FROM films
     LEFT JOIN filmgenres ON filmgenres.FilmID = films.FilmID
     LEFT JOIN genres ON genres.GenreID = filmgenres.GenreID
-    WHERE 
+    WHERE
         (in_year IS NULL OR (YEAR(films.ReleaseDate) >= in_year AND YEAR(films.ReleaseDate) < (in_year + 10)))
         AND
         (in_genre IS NULL OR genres.GenreName = in_genre)
@@ -138,12 +131,12 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilmsAndSortByRatingWithPagin
 END$$
 
 DROP PROCEDURE IF EXISTS `FilterFilmsAndSortByReleaseAsc`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilmsAndSortByReleaseAsc` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(100))   BEGIN
+CREATE PROCEDURE `FilterFilmsAndSortByReleaseAsc` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(100))   BEGIN
     SELECT DISTINCT films.*
     FROM films
     LEFT JOIN filmgenres ON filmgenres.FilmID = films.FilmID
     LEFT JOIN genres ON genres.GenreID = filmgenres.GenreID
-    WHERE 
+    WHERE
         (in_year IS NULL OR (YEAR(films.ReleaseDate) >= in_year AND YEAR(films.ReleaseDate) < (in_year + 10)))
         AND
         (in_genre IS NULL OR genres.GenreName = in_genre)
@@ -153,12 +146,12 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilmsAndSortByReleaseAsc` (IN
 END$$
 
 DROP PROCEDURE IF EXISTS `FilterFilmsAndSortByReleaseAscWithPagination`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilmsAndSortByReleaseAscWithPagination` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(255), IN `in_limit` INT, IN `in_offset` INT)   BEGIN
+CREATE PROCEDURE `FilterFilmsAndSortByReleaseAscWithPagination` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(255), IN `in_limit` INT, IN `in_offset` INT)   BEGIN
     SELECT DISTINCT films.*
     FROM films
     LEFT JOIN filmgenres ON filmgenres.FilmID = films.FilmID
     LEFT JOIN genres ON genres.GenreID = filmgenres.GenreID
-    WHERE 
+    WHERE
         (in_year IS NULL OR (YEAR(films.ReleaseDate) >= in_year AND YEAR(films.ReleaseDate) < (in_year + 10)))
         AND
         (in_genre IS NULL OR genres.GenreName = in_genre)
@@ -169,12 +162,12 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilmsAndSortByReleaseAscWithP
 END$$
 
 DROP PROCEDURE IF EXISTS `FilterFilmsAndSortByReleaseDesc`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilmsAndSortByReleaseDesc` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(100))   BEGIN
+CREATE PROCEDURE `FilterFilmsAndSortByReleaseDesc` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(100))   BEGIN
     SELECT DISTINCT films.*
     FROM films
     LEFT JOIN filmgenres ON filmgenres.FilmID = films.FilmID
     LEFT JOIN genres ON genres.GenreID = filmgenres.GenreID
-    WHERE 
+    WHERE
         (in_year IS NULL OR (YEAR(films.ReleaseDate) >= in_year AND YEAR(films.ReleaseDate) < (in_year + 10)))
         AND
         (in_genre IS NULL OR genres.GenreName = in_genre)
@@ -184,12 +177,12 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilmsAndSortByReleaseDesc` (I
 END$$
 
 DROP PROCEDURE IF EXISTS `FilterFilmsAndSortByReleaseDescWithPagination`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilmsAndSortByReleaseDescWithPagination` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(255), IN `in_limit` INT, IN `in_offset` INT)   BEGIN
+CREATE PROCEDURE `FilterFilmsAndSortByReleaseDescWithPagination` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(255), IN `in_limit` INT, IN `in_offset` INT)   BEGIN
     SELECT DISTINCT films.*
     FROM films
     LEFT JOIN filmgenres ON filmgenres.FilmID = films.FilmID
     LEFT JOIN genres ON genres.GenreID = filmgenres.GenreID
-    WHERE 
+    WHERE
         (in_year IS NULL OR (YEAR(films.ReleaseDate) >= in_year AND YEAR(films.ReleaseDate) < (in_year + 10)))
         AND
         (in_genre IS NULL OR genres.GenreName = in_genre)
@@ -200,12 +193,12 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilmsAndSortByReleaseDescWith
 END$$
 
 DROP PROCEDURE IF EXISTS `FilterFilmsAndSortByTotalRatings`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilmsAndSortByTotalRatings` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(100))   BEGIN
+CREATE PROCEDURE `FilterFilmsAndSortByTotalRatings` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(100))   BEGIN
     SELECT DISTINCT films.*
     FROM films
     LEFT JOIN filmgenres ON filmgenres.FilmID = films.FilmID
     LEFT JOIN genres ON genres.GenreID = filmgenres.GenreID
-    WHERE 
+    WHERE
         (in_year IS NULL OR (YEAR(films.ReleaseDate) >= in_year AND YEAR(films.ReleaseDate) < (in_year + 10)))
         AND
         (in_genre IS NULL OR genres.GenreName = in_genre)
@@ -215,12 +208,12 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilmsAndSortByTotalRatings` (
 END$$
 
 DROP PROCEDURE IF EXISTS `FilterFilmsAndSortByTotalRatingsWithPagination`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilmsAndSortByTotalRatingsWithPagination` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(255), IN `in_limit` INT, IN `in_offset` INT)   BEGIN
+CREATE PROCEDURE `FilterFilmsAndSortByTotalRatingsWithPagination` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(255), IN `in_limit` INT, IN `in_offset` INT)   BEGIN
     SELECT DISTINCT films.*
     FROM films
     LEFT JOIN filmgenres ON filmgenres.FilmID = films.FilmID
     LEFT JOIN genres ON genres.GenreID = filmgenres.GenreID
-    WHERE 
+    WHERE
         (in_year IS NULL OR (YEAR(films.ReleaseDate) >= in_year AND YEAR(films.ReleaseDate) < (in_year + 10)))
         AND
         (in_genre IS NULL OR genres.GenreName = in_genre)
@@ -231,12 +224,12 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilmsAndSortByTotalRatingsWit
 END$$
 
 DROP PROCEDURE IF EXISTS `FilterFilmsWithPagination`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilmsWithPagination` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(255), IN `in_limit` INT, IN `in_offset` INT)   BEGIN
+CREATE PROCEDURE `FilterFilmsWithPagination` (IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(255), IN `in_limit` INT, IN `in_offset` INT)   BEGIN
     SELECT DISTINCT films.*
     FROM films
     LEFT JOIN filmgenres ON filmgenres.FilmID = films.FilmID
     LEFT JOIN genres ON genres.GenreID = filmgenres.GenreID
-    WHERE 
+    WHERE
         (in_year IS NULL OR (YEAR(films.ReleaseDate) >= in_year AND YEAR(films.ReleaseDate) < (in_year + 10)))
         AND
         (in_genre IS NULL OR genres.GenreName = in_genre)
@@ -246,28 +239,28 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterFilmsWithPagination` (IN `in_
 END$$
 
 DROP PROCEDURE IF EXISTS `FilterGenres`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterGenres` (IN `in_genre_name` VARCHAR(50))   BEGIN
+CREATE PROCEDURE `FilterGenres` (IN `in_genre_name` VARCHAR(50))   BEGIN
 	SELECT *
     FROM genres
-    WHERE 
+    WHERE
     (in_genre_name IS NULL OR genres.GenreName LIKE CONCAT('%', in_genre_name, '%'));
 END$$
 
 DROP PROCEDURE IF EXISTS `FilterUsers`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterUsers` (`in_username` VARCHAR(50))   BEGIN
-	SELECT *
+CREATE PROCEDURE `FilterUsers` (`in_username` VARCHAR(50))   BEGIN
+	SELECT UserId, Username, ProfilePicture
     FROM users
     WHERE users.Username LIKE CONCAT('%', in_username, '%');
 END$$
 
 DROP PROCEDURE IF EXISTS `FilterUserWatchlistWithPagination`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterUserWatchlistWithPagination` (IN `in_user_id` INT, IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(100), IN `in_limit` INT, IN `in_offset` INT)   BEGIN
+CREATE PROCEDURE `FilterUserWatchlistWithPagination` (IN `in_user_id` INT, IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(100), IN `in_limit` INT, IN `in_offset` INT)   BEGIN
 	SELECT DISTINCT films.*
     FROM films
     LEFT JOIN filmgenres ON filmgenres.FilmID = films.FilmID
     LEFT JOIN genres ON genres.GenreID = filmgenres.GenreID
     LEFT JOIN userwatchlist ON userwatchlist.FilmID = films.FilmID
-    WHERE 
+    WHERE
     	userwatchlist.UserID = in_user_id
     	AND
     	(in_year IS NULL OR (YEAR(films.ReleaseDate) >= in_year AND YEAR(films.ReleaseDate) < (in_year + 10)))
@@ -279,13 +272,13 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterUserWatchlistWithPagination` 
 END$$
 
 DROP PROCEDURE IF EXISTS `FilterWatchlist`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterWatchlist` (IN `in_user_id` INT, IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(100))   BEGIN
+CREATE PROCEDURE `FilterWatchlist` (IN `in_user_id` INT, IN `in_year` INT, IN `in_genre` VARCHAR(50), IN `in_title` VARCHAR(100))   BEGIN
     SELECT DISTINCT films.*
     FROM films
     LEFT JOIN filmgenres ON filmgenres.FilmID = films.FilmID
     LEFT JOIN genres ON genres.GenreID = filmgenres.GenreID
     LEFT JOIN userwatchlist ON userwatchlist.FilmID = films.FilmID
-    WHERE 
+    WHERE
     	userwatchlist.UserID = in_user_id
     	AND
     	(in_year IS NULL OR (YEAR(films.ReleaseDate) >= in_year AND YEAR(films.ReleaseDate) < (in_year + 10)))
@@ -296,7 +289,7 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `FilterWatchlist` (IN `in_user_id` I
 END$$
 
 DROP PROCEDURE IF EXISTS `GetFilmCrew`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `GetFilmCrew` (IN `in_filmId` INT)   BEGIN
+CREATE PROCEDURE `GetFilmCrew` (IN `in_filmId` INT)   BEGIN
 SELECT filmcredits.FilmID, people.FullName, people.PersonID, roletypes.RoleName, roletypes.RoleTypeID
 FROM filmcredits
 JOIN people ON people.PersonID = filmcredits.PersonID
@@ -305,8 +298,8 @@ WHERE filmcredits.FilmID = in_filmId;
 END$$
 
 DROP PROCEDURE IF EXISTS `GetFilmGenres`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `GetFilmGenres` (IN `in_filmId` INT)   BEGIN
-	SELECT filmgenres.FilmID, 
+CREATE PROCEDURE `GetFilmGenres` (IN `in_filmId` INT)   BEGIN
+	SELECT filmgenres.FilmID,
 genres.GenreID,
 genres.GenreName
     FROM filmgenres
@@ -316,8 +309,8 @@ genres.GenreName
 END$$
 
 DROP PROCEDURE IF EXISTS `GetFilmReviews`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `GetFilmReviews` (IN `in_film_id` INT, IN `in_current_user_id` INT)   BEGIN
-    SELECT 
+CREATE PROCEDURE `GetFilmReviews` (IN `in_film_id` INT, IN `in_current_user_id` INT)   BEGIN
+    SELECT
         r.ReviewID,
         r.FilmID,
         r.UserID,
@@ -327,20 +320,20 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `GetFilmReviews` (IN `in_film_id` IN
         r.ReviewText,
         r.ReviewDate,
         r.LikesCount,
-        CASE 
-            WHEN rl.UserID IS NOT NULL THEN 1 
-            ELSE 0 
+        CASE
+            WHEN rl.UserID IS NOT NULL THEN 1
+            ELSE 0
         END AS IsLikedByCurrentUser
     FROM reviews r
     JOIN users u ON r.UserID = u.UserID
-    LEFT JOIN reviewlikes rl 
+    LEFT JOIN reviewlikes rl
         ON r.ReviewID = rl.ReviewID AND rl.UserID = in_current_user_id
     WHERE r.FilmID = in_film_id
     ORDER BY r.ReviewDate DESC;
 END$$
 
 DROP PROCEDURE IF EXISTS `GetMostPopularRoleForPerson`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `GetMostPopularRoleForPerson` (IN `in_person_id` INT)   BEGIN
+CREATE PROCEDURE `GetMostPopularRoleForPerson` (IN `in_person_id` INT)   BEGIN
     SELECT rt.RoleName
     FROM filmcredits fc
     JOIN roletypes rt ON fc.RoleTypeID = rt.RoleTypeID
@@ -351,20 +344,20 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `GetMostPopularRoleForPerson` (IN `i
 END$$
 
 DROP PROCEDURE IF EXISTS `GetPersonFilms`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `GetPersonFilms` (IN `in_user_id` INT, IN `in_role_type` VARCHAR(100))   BEGIN
+CREATE PROCEDURE `GetPersonFilms` (IN `in_user_id` INT, IN `in_role_type` VARCHAR(100))   BEGIN
 	SELECT f.*
     FROM films f
     JOIN filmcredits fc ON fc.FilmID = f.FilmID
     JOIN roletypes rt ON rt.RoleTypeID = fc.RoleTypeID
-    WHERE 
+    WHERE
     fc.PersonID = in_user_id
     AND
     rt.RoleName = in_role_type;
 END$$
 
 DROP PROCEDURE IF EXISTS `GetUserReviewOnFilm`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `GetUserReviewOnFilm` (IN `in_userId` INT, IN `in_filmId` INT)   BEGIN
-	SELECT 
+CREATE PROCEDURE `GetUserReviewOnFilm` (IN `in_userId` INT, IN `in_filmId` INT)   BEGIN
+	SELECT
         r.ReviewID,
         r.FilmID,
         r.UserID,
@@ -374,9 +367,9 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `GetUserReviewOnFilm` (IN `in_userId
         r.ReviewText,
         r.ReviewDate,
         r.LikesCount,
-        CASE 
-            WHEN rl.UserID IS NOT NULL THEN 1 
-            ELSE 0 
+        CASE
+            WHEN rl.UserID IS NOT NULL THEN 1
+            ELSE 0
         END AS IsLikedByCurrentUser
     FROM reviews r
     JOIN users u ON r.UserID = u.UserID
@@ -386,8 +379,8 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `GetUserReviewOnFilm` (IN `in_userId
 END$$
 
 DROP PROCEDURE IF EXISTS `GetUserReviews`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `GetUserReviews` (IN `in_user_id` INT, IN `in_current_user_id` INT)   BEGIN
-	SELECT 
+CREATE PROCEDURE `GetUserReviews` (IN `in_user_id` INT, IN `in_current_user_id` INT)   BEGIN
+	SELECT
         r.ReviewID,
         r.FilmID,
         f.Title,
@@ -398,13 +391,13 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `GetUserReviews` (IN `in_user_id` IN
         r.ReviewText,
         r.ReviewDate,
         r.LikesCount,
-        CASE 
-            WHEN rl.UserID IS NOT NULL THEN 1 
-            ELSE 0 
+        CASE
+            WHEN rl.UserID IS NOT NULL THEN 1
+            ELSE 0
         END AS IsLikedByCurrentUser
     FROM reviews r
     JOIN users u ON r.UserID = u.UserID
-    LEFT JOIN reviewlikes rl 
+    LEFT JOIN reviewlikes rl
         ON r.ReviewID = rl.ReviewID AND rl.UserID = in_current_user_id
     JOIN films f ON r.FilmID = f.FilmID
     WHERE u.UserId = in_user_id
@@ -412,7 +405,7 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `GetUserReviews` (IN `in_user_id` IN
 END$$
 
 DROP PROCEDURE IF EXISTS `GetUserRoles`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `GetUserRoles` (IN `in_user_id` INT)   BEGIN
+CREATE PROCEDURE `GetUserRoles` (IN `in_user_id` INT)   BEGIN
     SELECT r.RoleName
     FROM userroles ur
     JOIN roles r ON r.RoleID = ur.RoleID
@@ -420,14 +413,14 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `GetUserRoles` (IN `in_user_id` INT)
 END$$
 
 DROP PROCEDURE IF EXISTS `UpdateFilmRatings`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `UpdateFilmRatings` (IN `film_id` INT)   BEGIN
+CREATE PROCEDURE `UpdateFilmRatings` (IN `film_id` INT)   BEGIN
     DECLARE avg_rating DECIMAL(3,1);
     DECLARE total_ratings INT;
-    
+
     SELECT AVG(Rating), COUNT(*) INTO avg_rating, total_ratings
     FROM Reviews
     WHERE FilmID = film_id AND Rating IS NOT NULL;
-    
+
     UPDATE Films
     SET AverageRating = avg_rating,
         TotalRatings = total_ratings

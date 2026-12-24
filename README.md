@@ -33,7 +33,9 @@ PHP, CSS, and JavaScript changes appear on refresh. The web container can write 
 
 ## How the database starts
 
-On first launch, MySQL creates the `filmreviewapp` database and imports [the original phpMyAdmin export](filmreviewapp%20%281%29.sql). The export includes 12 films, no user records, 29 stored procedures, and 6 triggers. Compose waits for MySQL to accept a query against the last imported table before starting Apache.
+On first launch, MySQL creates the `filmreviewapp` database and imports [the schema and sample catalog](database/init.sql). The seed includes 12 films, 27 cast and crew members, 29 stored procedures, and 6 triggers. Accounts, reviews, likes, and watchlists start empty. Register your own account to get the standard User role. There is no default administrator password.
+
+Existing volumes keep their data. Updating the seed does not remove accounts or reviews from an installation that already has a database.
 
 MySQL keeps changes in the `mysql_data` Docker volume. Restarting the project reuses that volume and leaves the SQL file untouched. **Avoid `docker compose down -v` unless you intend to delete the local database.** Keep the ignored `.env` file with this checkout. Changing its password alone will not update an existing MySQL account.
 
@@ -49,6 +51,6 @@ Run `SHOW TABLES;` or `SELECT Title, ReleaseDate FROM films;`. Type `exit` to le
 
 - **Docker cannot connect to the engine.** Start Docker Desktop and wait for the engine to finish starting. Run `docker compose up -d --wait` again.
 - **Port 8080 is busy.** Add `APP_PORT=8081` on a new line in `.env`, rerun `docker compose up -d --wait`, and open [port 8081](http://127.0.0.1:8081/).
-- **MySQL stays unhealthy.** Check `docker compose logs db` locally for import errors. Confirm that `filmreviewapp (1).sql` is in the repository root and the original `.env` is still present. Database logs may contain a generated root password, so redact them before sharing.
+- **MySQL stays unhealthy.** Check `docker compose logs db` locally for import errors. Confirm that `database/init.sql` and the original `.env` are still present. Database logs may contain a generated root password, so redact them before sharing.
 
-This setup is for local development. The web port binds to the Windows loopback address and MySQL has no published host port. Keep private database exports out of Git.
+This setup is for local development. The web port binds to the Windows loopback address and MySQL has no published host port. Keep private backups outside the checkout. Only commit catalog data and schema changes to `database/init.sql`. Never replace it with a live database dump.

@@ -140,15 +140,18 @@ class UsersController extends Controller {
         $this->redirect('/users/login');
     }
 
-    public function getUsersAction(string $username = null)
+    #[Authorize('User')]
+    public function getUsersAction(?string $username = null): array
     {
         if (empty($username))
             $users = User::GetAll();
         else
             $users = User::FilterUsers($username);
 
+        // Older installations return every column from FilterUsers.
+        $publicFields = array_flip(['UserId', 'Username', 'ProfilePicture']);
         return [
-            'users' => $users
+            'users' => array_map(fn($user) => array_intersect_key($user, $publicFields), $users)
         ];
     }
 

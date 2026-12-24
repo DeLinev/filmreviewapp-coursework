@@ -27,7 +27,7 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
       - type: bind
-        source: ./filmreviewapp (1).sql
+        source: ./database/init.sql
         target: /docker-entrypoint-initdb.d/01-filmreviewapp.sql
         read_only: true
         bind:
