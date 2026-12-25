@@ -1,0 +1,19 @@
+services:
+  web:
+    build:
+      target: test
+    ports: !reset []
+    volumes: !override
+      - .:/var/www/html:ro
+    environment:
+      APP_ENV: test
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(file_get_contents('http://127.0.0.1/films') === false ? 1 : 0);"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+  db:
+    # Replace the persistent volume with a fresh in-memory data directory.
+    volumes:
+      - type: tmpfs
+        target: /var/lib/mysql

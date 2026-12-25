@@ -1,6 +1,9 @@
 services:
   web:
-    build: ./docker
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: web
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:80"
     volumes:

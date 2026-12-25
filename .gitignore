@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+/vendor/
+/.phpunit.cache/
 /.demo-images/
 
 # Keep private database exports and new user uploads out of Git.

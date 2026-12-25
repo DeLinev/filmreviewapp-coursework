@@ -65,6 +65,14 @@ docker compose exec db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u "$MYSQL_USER"
 
 Run `SHOW TABLES;` or `SELECT Title, ReleaseDate FROM films;`. Type `exit` to leave the client.
 
+## Running the tests
+
+With Docker Desktop running, use `.\test.ps1` from the repository root. No local PHP or Composer installation is required. The test configuration uses Docker Compose 2.24.4 or later for `!override`.
+
+The first run downloads the dependencies pinned in `composer.lock`. The unit suite checks film and person validation. The integration suite sends HTTP requests to Apache inside the test container, using a new MySQL database in memory. The test stack publishes no host port and is removed on exit.
+
+For just the unit tests on a machine with PHP 8.3 and Composer, run `composer install` followed by `composer test -- --testsuite unit`.
+
 ## Troubleshooting
 
 - **Docker cannot connect to the engine.** Start Docker Desktop and wait for the engine to finish starting. Run `docker compose up -d --wait` again.
