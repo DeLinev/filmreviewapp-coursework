@@ -21,4 +21,8 @@ Open [FilmReviews](http://127.0.0.1:8081/). Use `DEMO_PASSWORD` from the local `
 
 The demo has its own database and image copies. Relaunching it keeps your changes.
 
+## Tests
+
+Run `.\test.ps1` from PowerShell. It starts an isolated PHP and MySQL environment, runs PHPUnit and removes the test containers. [GitHub Actions](.github/workflows/tests.yml) runs the same command on pushes and pull requests.
+
 [Setup and troubleshooting](docs/setup.md) · [Architecture and database diagram](docs/architecture.md) · [Screenshots](docs/screenshots.md)
