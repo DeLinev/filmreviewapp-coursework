@@ -2,10 +2,12 @@
 .env
 .env.*
 !.env.example
+/.demo-images/
 
 # Keep private database exports and new user uploads out of Git.
 *.sql
 *.sql.gz
 !database/init.sql
+!database/demo.sql
 /images/user_avatars/*
 !/images/user_avatars/users_avatar_placeholder.png

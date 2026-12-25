@@ -5,7 +5,7 @@ services:
       - "127.0.0.1:${APP_PORT:-8080}:80"
     volumes:
       - .:/var/www/html:ro
-      - ./images:/var/www/html/images
+      - ${APP_IMAGES:-./images}:/var/www/html/images
     environment:
       DB_HOST: db
       DB_NAME: filmreviewapp
