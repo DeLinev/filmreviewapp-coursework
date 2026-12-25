@@ -452,7 +452,7 @@ function HandleReviewData(data, rating, reviewText) {
             LikesCount: 0,
             ProfilePicture: data.userData.ProfilePicture,
             Username: data.userData.Username,
-            UserID: data.userData.UserID,
+            UserID: data.userData.UserId,
             ReviewID: data.reviewId,
         }
 
@@ -504,7 +504,7 @@ function GetCurrentFormattedTime() {
 
 function UpdateRating(updatedRating) {
     let ratingDiv = document.querySelector('.film-rating');
-    ratingDiv.innerText = updatedRating.toFixed(1);
+    ratingDiv.innerText = updatedRating === null ? '—' : updatedRating.toFixed(1);
 }
 
 // add to watchlist

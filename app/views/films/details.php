@@ -107,7 +107,7 @@ foreach ($crew as $crew_mem) {
         </div>
         <div class="others-rating">
             <div class="title-secondary">Average Rating</div>
-            <div class="film-rating"><?= $film['AverageRating'] ?></div>
+            <div class="film-rating"><?= $film['AverageRating'] ?? '—' ?></div>
         </div>
     </div>
 </div>

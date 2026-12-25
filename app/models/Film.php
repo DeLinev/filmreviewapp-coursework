@@ -137,7 +137,7 @@ class Film extends Model {
         ]);
     }
 
-    public static function GetRating(int $filmId): float
+    public static function GetRating(int $filmId): ?float
     {
         $filmData = parent::findById($filmId);
 

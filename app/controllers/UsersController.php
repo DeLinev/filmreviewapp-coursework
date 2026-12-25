@@ -149,9 +149,8 @@ class UsersController extends Controller {
             $users = User::FilterUsers($username);
 
         // Older installations return every column from FilterUsers.
-        $publicFields = array_flip(['UserId', 'Username', 'ProfilePicture']);
         return [
-            'users' => array_map(fn($user) => array_intersect_key($user, $publicFields), $users)
+            'users' => array_map(User::publicProfile(...), $users)
         ];
     }
 

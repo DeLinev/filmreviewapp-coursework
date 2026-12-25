@@ -90,6 +90,11 @@ class User extends Model
         return $user["Username"];
     }
 
+    public static function publicProfile(array $user): array
+    {
+        return array_intersect_key($user, array_flip(['UserId', 'Username', 'ProfilePicture']));
+    }
+
     public static function GetCurrentUser(): ?array
     {
         $user = Core::getInstance()->session->get("user");
@@ -97,11 +102,11 @@ class User extends Model
             return null;
         }
 
-        return $user;
+        return self::publicProfile($user);
     }
 
     public static function LoginUser($user) {
-        Core::getInstance()->session->set("user", $user);
+        Core::getInstance()->session->set("user", self::publicProfile($user));
     }
 
     public static function LogoutUser() {
