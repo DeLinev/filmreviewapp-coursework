@@ -6,7 +6,7 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
-require_once __DIR__ . '/../classes/DbContext.php';
+require_once __DIR__ . '/../app/bootstrap.php';
 
 $env = parse_ini_file(__DIR__ . '/../.env.demo', false, INI_SCANNER_RAW);
 if (empty($env['DEMO_PASSWORD']) || empty($env['DB_PASSWORD']) ||

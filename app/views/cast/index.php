@@ -49,7 +49,7 @@ $person_dir = "/images/person_posters/";
         <?php endif; ?>
     </div>
 
-    <?php include_once "components/pagination.php"?>
+    <?php include dirname(__DIR__, 2) . '/components/pagination.php'; ?>
 </div>
 
 <?php

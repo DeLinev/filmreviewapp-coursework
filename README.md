@@ -49,7 +49,7 @@ Open [FilmReviews](http://127.0.0.1:8080/) or [browse the catalog](http://127.0.
 | Follow Apache and PHP logs | `docker compose logs -f web` |
 | Rebuild after changing the Dockerfile | `docker compose up --build -d --wait` |
 
-PHP, CSS, and JavaScript changes appear on refresh. The web container can write to `images/` for uploads. Changes to posters and avatars also affect the files in your checkout.
+PHP, CSS, and JavaScript changes appear on refresh. Apache serves only `public/`. In the standard setup, changes to posters and avatars affect `public/images/` in your checkout.
 
 ## How the database starts
 

@@ -14,7 +14,7 @@ try {
         ) | Set-Content -LiteralPath '.env.demo' -Encoding ascii
     }
     if (-not (Test-Path -LiteralPath '.demo-images')) {
-        Copy-Item -LiteralPath './images' -Destination './.demo-images' -Recurse
+        Copy-Item -LiteralPath './public/images' -Destination './.demo-images' -Recurse
     }
 
     $compose = @('compose', '--env-file', '.env.demo', '-p', 'filmreview-demo')

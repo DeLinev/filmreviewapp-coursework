@@ -56,7 +56,7 @@ $params = array_filter($this->controller->get->getAll(),
     </tr>
     <?php endforeach; ?>
 </table>
-    <?php include_once "components/pagination.php"?>
+    <?php include dirname(__DIR__, 2) . '/components/pagination.php'; ?>
 </div>
 
 <?php

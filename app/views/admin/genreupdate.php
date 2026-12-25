@@ -1,4 +1,5 @@
 <?php
+$this->Title = 'Edit Genre';
 /** @var $genre */
 ?>
 

@@ -16,7 +16,7 @@ class Core
     public ?Controller $controllerObject;
 
     private function __construct() {
-        $this->mainTemplate = new Template("layout/light/index.php");
+        $this->mainTemplate = new Template(dirname(__DIR__) . '/layout/light/index.php');
         $host = Config::getInstance()->dbHost;
         $name = Config::getInstance()->dbName;
         $user = Config::getInstance()->dbUser;
@@ -100,7 +100,7 @@ class Core
 
     public function error(int $code) {
         http_response_code($code);
-        $templatePath = "layout/light/error.php";
+        $templatePath = dirname(__DIR__) . '/layout/light/error.php';
 
         if (file_exists($templatePath)) {
             $template = new Template($templatePath);

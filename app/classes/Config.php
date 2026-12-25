@@ -9,7 +9,7 @@ class Config {
     public function __construct()
     {
         /** @var array $Config */
-        $dir = 'config';
+        $dir = dirname(__DIR__, 2) . '/config';
         $config_files = scandir($dir);
 
         foreach ($config_files as $config_file) {

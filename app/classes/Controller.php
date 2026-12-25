@@ -11,9 +11,9 @@ class Controller
     public array $error_messages = [];
 
     function __construct() {
-        $action = Core::getInstance()->action;
+        $action = strtolower(Core::getInstance()->action);
         $module = Core::getInstance()->module;
-        $this->template = new Template("views/{$module}/{$action}.php");
+        $this->template = new Template(dirname(__DIR__) . "/views/{$module}/{$action}.php");
         $this->post = new Post();
         $this->get = new Get();
 

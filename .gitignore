@@ -9,5 +9,5 @@
 *.sql.gz
 !database/init.sql
 !database/demo.sql
-/images/user_avatars/*
-!/images/user_avatars/users_avatar_placeholder.png
+/public/images/user_avatars/*
+!/public/images/user_avatars/users_avatar_placeholder.png

@@ -1,10 +1,11 @@
 <?php
-/** @var $film */
+$this->Title = 'Edit Person';
+/** @var $person */
 
-$films_dir = "images/film_posters/";
+$people_dir = "images/person_posters/";
 $poster_path = "../../images/film_posters/poster_placeholder.png";
-if (!empty($film['Poster']) && file_exists($films_dir . $film['Poster'])) {
-    $poster_path = "../../" . $films_dir . $film['Poster'];
+if (!empty($person['ProfilePicture']) && file_exists($people_dir . $person['ProfilePicture'])) {
+    $poster_path = "../../" . $people_dir . $person['ProfilePicture'];
 }
 
 ?>
@@ -12,13 +13,13 @@ if (!empty($film['Poster']) && file_exists($films_dir . $film['Poster'])) {
 <link rel="stylesheet" href="..\..\css\admin.css">
 <link rel="stylesheet" href="..\..\css\forms.css" />
 
-<a href="/admin/filmlist" class="link h1"><i class="fa-solid fa-arrow-left"></i> Return to list</a>
+<a href="/admin/personlist" class="link h1"><i class="fa-solid fa-arrow-left"></i> Return to list</a>
 <form method="post" enctype="multipart/form-data" class="row-form">
     <div>
         <label for="poster-input" class="file-upload">
             <img id="poster-preview"
                  src="<?= $poster_path ?>"
-                 alt="User Avatar"
+                 alt="Person Poster"
                  class="poster-preview"
                  width="50"
             >
@@ -34,20 +35,20 @@ if (!empty($film['Poster']) && file_exists($films_dir . $film['Poster'])) {
     </div>
     <div class="column-container">
         <div class="form-element">
-            <label for="title">Title</label>
-            <input type="text" name="title" id="title" value="<?= $film['Title'] ?>" required>
+            <label for="fullname">Fullname</label>
+            <input type="text" name="fullname" id="fullname" value="<?=$person['FullName']?>" required>
         </div>
         <div class="form-element">
-            <label for="releaseDate">Release Date</label>
-            <input type="date" name="releaseDate" id="releaseDate" value="<?= $film['ReleaseDate'] ?>" required>
+            <label for="biography">Biography</label>
+            <textarea name="biography" id="biography"><?=$person['Biography']?></textarea>
         </div>
         <div class="form-element">
-            <label for="runtime">Runtime</label>
-            <input type="number" min="1" name="runtime" id="runtime" value="<?= $film['Runtime'] ?>" required>
+            <label for="birthdate">Birth Date</label>
+            <input type="date" name="birthdate" id="birthdate" value="<?=$person['BirthDate']?>">
         </div>
         <div class="form-element">
-            <label for="plot">Plot</label>
-            <textarea name="plot" id="plot" required><?= $film['Plot'] ?></textarea>
+            <label for="deathdate">Death Date</label>
+            <input type="date" name="deathdate" id="deathdate" value="<?=$person['DeathDate']?>">
         </div>
         <input type="submit" value="Update" class="button">
         <div class="errors"></div>
@@ -56,4 +57,4 @@ if (!empty($film['Poster']) && file_exists($films_dir . $film['Poster'])) {
 </form>
 
 <script defer src="../../js/admin/posterHandle.js"></script>
-<script defer src="../../js/admin/filmupdate.js"></script>
+<script defer src="../../js/admin/personupdate.js"></script>
